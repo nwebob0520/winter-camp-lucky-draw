@@ -396,6 +396,16 @@
                             ⚡ Normal Spin
                         </span>
                     </div>
+
+                    <!-- On-Stage Quick Prize Picker (Visible in standard & Projector Mode) -->
+                    <div id="stageQuickPrizeBar" class="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 pt-1.5">
+                        <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-sky-200/80 shrink-0">
+                            🎁 Quick Pick Prize:
+                        </span>
+                        <div id="stageQuickPrizesContainer" class="flex flex-wrap items-center justify-center gap-2.5">
+                            <!-- Rendered dynamically via JS -->
+                        </div>
+                    </div>
                 </div>
 
                 <!-- THE 3D WINTER SLOT-DRUM VIEWPORT -->
@@ -931,11 +941,16 @@
             projectorMode: 'wc2027_projector_mode'
         };
         const WINTER_BADGES = ['⛄', '❄️', '🎿', '🧣', '🦌', '🌟', '🛷', '🧤', '🎄', '🐧'];
-        const DEFAULT_QUICK_PRIZES = [
+        const LEGACY_DEFAULT_QUICK_PRIZES = [
             '🎁 Mystery Gift Box',
             '🧥 Winter Camp Hoodie',
             '🍫 Hot Cocoa & Snacks',
             '🏆 Grand Prize'
+        ];
+        const DEFAULT_QUICK_PRIZES = [
+            '🔑 Keychain',
+            '🔖 Bookmark',
+            '🎲 Board Game'
         ];
 
         function readLocalPref(key, fallback) {
@@ -1152,8 +1167,9 @@
             applySoundUI();
 
             appState.projectorMode = readLocalPref(PREF_KEYS.projectorMode, 'false') === 'true';
+            renderQuickPrizes();
 
-            // Global keyboard shortcuts (Space, Esc, P, F, M)
+            // Global keyboard shortcuts (Space, Esc, P, F, M, 1-9)
             window.addEventListener('keydown', (e) => {
                 if (e.ctrlKey || e.metaKey || e.altKey) return;
                 const activeEl = document.activeElement;
@@ -1181,6 +1197,15 @@
                 if (e.code === 'Space' && appState.activeTab === 'stage' && !appState.isSpinning) {
                     e.preventDefault();
                     startWinterDraw();
+                    return;
+                }
+
+                if (/^[1-9]$/.test(e.key || '') && appState.activeTab === 'stage' && !appState.isSpinning) {
+                    const idx = parseInt(e.key, 10) - 1;
+                    if (idx < appState.quickPrizes.length) {
+                        e.preventDefault();
+                        selectQuickPrize(idx);
+                    }
                     return;
                 }
 
@@ -1221,7 +1246,12 @@
                         appState.winners = Array.isArray(data.winners) ? data.winners : [];
                         appState.currentPrize = typeof data.currentPrize === 'string' ? data.currentPrize : '';
                         if (Array.isArray(data.quickPrizes)) {
-                            appState.quickPrizes = data.quickPrizes;
+                            const isLegacyDefaults =
+                                data.quickPrizes.length === LEGACY_DEFAULT_QUICK_PRIZES.length &&
+                                data.quickPrizes.every((p, idx) => p === LEGACY_DEFAULT_QUICK_PRIZES[idx]);
+                            appState.quickPrizes = isLegacyDefaults
+                                ? [...DEFAULT_QUICK_PRIZES]
+                                : data.quickPrizes;
                         }
                         appState.removeAfterDraw = data.removeAfterDraw !== false;
 
@@ -1397,17 +1427,19 @@
         };
 
         window.setQuickPrize = function(prizeText) {
+            if (appState.isSpinning) return;
             const input = document.getElementById('prizeInput');
             if (input) input.value = prizeText;
             appState.currentPrize = prizeText;
             updateStagePills();
-            if (!appState.isEditingPresets) renderQuickPrizes();
+            renderQuickPrizes();
             AudioEngine.playClick();
             saveStateToCloud();
             showToast(prizeText ? `Prize set to: ${prizeText}` : 'Prize title cleared.', "🎁");
         };
 
         window.selectQuickPrize = function(index) {
+            if (appState.isSpinning) return;
             const prizeText = appState.quickPrizes[index];
             if (typeof prizeText === 'string') {
                 setQuickPrize(prizeText);
@@ -1455,6 +1487,7 @@
         let presetEditTimer = null;
         window.updateQuickPreset = function(index, value) {
             appState.quickPrizes[index] = value;
+            renderStageQuickPrizes();
             clearTimeout(presetEditTimer);
             presetEditTimer = setTimeout(() => saveStateToCloud(), 500);
         };
@@ -1486,7 +1519,39 @@
             showToast("Restored default Quick Presets.", "↺");
         };
 
+        function renderStageQuickPrizes() {
+            const stageBar = document.getElementById('stageQuickPrizeBar');
+            const stageContainer = document.getElementById('stageQuickPrizesContainer');
+            if (!stageBar || !stageContainer) return;
+
+            const presets = appState.quickPrizes.map(p => p.trim()).filter(Boolean);
+            if (presets.length === 0) {
+                stageBar.classList.add('hidden');
+                stageContainer.innerHTML = '';
+                return;
+            }
+
+            stageBar.classList.remove('hidden');
+            stageContainer.innerHTML = appState.quickPrizes.map((prize, idx) => {
+                const clean = prize.trim();
+                if (!clean) return '';
+                const isActive = appState.currentPrize === clean;
+                const btnClasses = isActive
+                    ? 'bg-gradient-to-r from-amber-300 via-amber-400 to-orange-400 text-winter-night border-amber-200 shadow-[0_0_20px_rgba(251,191,36,0.45)] font-extrabold'
+                    : 'bg-white/10 hover:bg-sky-400/20 border-sky-300/30 text-sky-100 hover:border-amber-300/50 font-bold';
+                return `
+                    <button type="button" onclick="selectQuickPrize(${idx})" aria-pressed="${isActive ? 'true' : 'false'}"
+                        title="Select ${escapeHtml(clean)}${idx < 9 ? ` (Key ${idx + 1})` : ''}"
+                        class="touch-manipulation px-4 py-2 rounded-full border text-xs sm:text-sm transition-all flex items-center gap-1.5 ${btnClasses}">
+                        ${escapeHtml(clean)}
+                    </button>
+                `;
+            }).join('');
+        }
+
         function renderQuickPrizes() {
+            renderStageQuickPrizes();
+
             const container = document.getElementById('quickPrizesContainer');
             if (!container) return;
 
