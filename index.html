@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Winter Camp Lucky Draw ❄️</title>
+    <title>Winter Camp 2027 Lucky Draw ❄️</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Fredoka & Plus Jakarta Sans -->
@@ -74,7 +74,7 @@
             background-image:
                 radial-gradient(at 15% 10%, rgba(56, 189, 248, 0.24) 0px, transparent 48%),
                 radial-gradient(at 85% 15%, rgba(16, 185, 129, 0.14) 0px, transparent 48%),
-                radial-gradient(at 50% 95%, rgba(251, 191, 36, 0.12) 0px, transparent 52%);
+                radial-gradient(at 50% 95%, rgba(251, 191, 36, 0.14) 0px, transparent 52%);
             color: #F8FAFC;
             min-height: 100dvh;
             overflow-x: hidden;
@@ -88,10 +88,60 @@
             left: -15%;
             width: 130%;
             height: 42vh;
-            background: linear-gradient(90deg, transparent 5%, rgba(56, 189, 248, 0.22) 25%, rgba(52, 211, 153, 0.22) 50%, rgba(167, 139, 250, 0.2) 75%, transparent 95%);
+            background: linear-gradient(90deg, transparent 5%, rgba(56, 189, 248, 0.24) 25%, rgba(52, 211, 153, 0.22) 50%, rgba(167, 139, 250, 0.2) 75%, transparent 95%);
             filter: blur(55px);
             pointer-events: none;
             z-index: 0;
+        }
+
+        .aurora-ribbon-gold {
+            position: fixed;
+            top: -8%;
+            left: -10%;
+            width: 120%;
+            height: 36vh;
+            background: linear-gradient(90deg, transparent 10%, rgba(251, 191, 36, 0.12) 35%, rgba(125, 211, 252, 0.14) 60%, rgba(253, 230, 138, 0.11) 80%, transparent 95%);
+            filter: blur(65px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Overhead Theatrical Spotlight Beam */
+        .stage-spotlight-beam {
+            position: fixed;
+            top: -18vh;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(1100px, 120vw);
+            height: 78vh;
+            background: radial-gradient(ellipse 55% 65% at 50% 15%, rgba(125, 211, 252, 0.18) 0%, rgba(251, 191, 36, 0.08) 42%, transparent 75%);
+            pointer-events: none;
+            z-index: 0;
+            transition: opacity 0.4s ease, filter 0.4s ease;
+            opacity: 0.75;
+        }
+        body.stage-spinning .stage-spotlight-beam {
+            opacity: 1;
+            background: radial-gradient(ellipse 60% 70% at 50% 15%, rgba(56, 189, 248, 0.3) 0%, rgba(52, 211, 153, 0.16) 45%, transparent 78%);
+        }
+        body.stage-winner-locked .stage-spotlight-beam {
+            opacity: 1;
+            background: radial-gradient(ellipse 62% 72% at 50% 18%, rgba(251, 191, 36, 0.28) 0%, rgba(125, 211, 252, 0.16) 45%, transparent 78%);
+        }
+
+        /* Projector / Presentation Mode */
+        body.projector-mode #mainHeader {
+            display: none !important;
+        }
+        body.projector-mode #emptyRosterNotice {
+            display: none !important;
+        }
+        body.projector-mode #view-stage {
+            max-width: 72rem;
+            padding-top: clamp(1rem, 3vh, 2.5rem);
+        }
+        body.projector-mode #toastBanner {
+            top: 1rem;
         }
 
         ::-webkit-scrollbar { width: 8px; height: 8px; }
@@ -111,23 +161,51 @@
             to { background-position: 220% center; }
         }
 
-        /* Winter Slot-Drum Viewport */
+        /* 3D Cylindrical Winter Slot-Drum Viewport */
         .drum-viewport {
-            background: linear-gradient(180deg, rgba(9, 17, 36, 0.96) 0%, rgba(20, 38, 76, 0.9) 50%, rgba(9, 17, 36, 0.96) 100%);
+            background: radial-gradient(ellipse at 50% 50%, rgba(30, 58, 110, 0.45) 0%, rgba(9, 17, 36, 0.96) 78%);
+            box-shadow:
+                inset 0 22px 36px -14px rgba(2, 6, 23, 0.96),
+                inset 0 -22px 36px -14px rgba(2, 6, 23, 0.96),
+                inset 0 0 0 1px rgba(125, 211, 252, 0.18),
+                0 12px 32px rgba(0, 0, 0, 0.45);
             position: relative;
             overflow: hidden;
         }
+        .drum-viewport::before,
+        .drum-viewport::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 2.75rem;
+            pointer-events: none;
+            z-index: 2;
+        }
+        .drum-viewport::before {
+            top: 0;
+            background: linear-gradient(180deg, rgba(7, 14, 32, 0.78) 0%, transparent 100%);
+        }
+        .drum-viewport::after {
+            bottom: 0;
+            background: linear-gradient(0deg, rgba(7, 14, 32, 0.78) 0%, transparent 100%);
+        }
+        .drum-viewport > * {
+            position: relative;
+            z-index: 3;
+        }
+
         .drum-slot-side {
-            opacity: 0.35;
-            transform: scale(0.86);
-            filter: blur(0.6px);
+            opacity: 0.42;
+            transform: scale(0.88);
+            filter: blur(0.4px);
             transition: all 0.08s ease;
         }
         .drum-slot-center {
             transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.15s ease;
         }
         .drum-spinning .drum-slot-center {
-            filter: drop-shadow(0 0 14px rgba(125, 211, 252, 0.6));
+            filter: drop-shadow(0 0 16px rgba(125, 211, 252, 0.7));
         }
         .drum-locked {
             border-color: #FBBF24 !important;
@@ -135,14 +213,34 @@
         }
         .drum-suspense {
             border-color: #34D399 !important;
-            box-shadow: 0 0 38px rgba(52, 211, 153, 0.4), inset 0 0 26px rgba(56, 189, 248, 0.2);
+            box-shadow: 0 0 40px rgba(52, 211, 153, 0.45), inset 0 0 28px rgba(56, 189, 248, 0.24);
         }
 
-        /* Subtle Falling Snowflakes */
+        /* Celebration Modal Animated Spotlight Rays */
+        .celebration-rays {
+            position: absolute;
+            inset: -35%;
+            pointer-events: none;
+            background: repeating-conic-gradient(
+                from 0deg,
+                rgba(251, 191, 36, 0.14) 0deg 10deg,
+                transparent 10deg 22deg,
+                rgba(125, 211, 252, 0.10) 22deg 30deg,
+                transparent 30deg 45deg
+            );
+            -webkit-mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.4) 48%, transparent 72%);
+            mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.4) 48%, transparent 72%);
+            animation: raysSpin 28s linear infinite;
+        }
+        @keyframes raysSpin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* 3-Depth Layered Falling Snowflakes */
         .snowflake {
             position: fixed;
             top: -10vh;
-            color: rgba(224, 242, 254, 0.45);
+            color: rgba(224, 242, 254, 0.85);
             pointer-events: none;
             user-select: none;
             z-index: 0;
@@ -150,36 +248,38 @@
         }
         @keyframes snowfall {
             0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
-            10% { opacity: 0.7; }
-            90% { opacity: 0.6; }
+            12% { opacity: var(--flake-opacity, 0.6); }
+            88% { opacity: var(--flake-opacity, 0.5); }
             100% { transform: translateY(115vh) translateX(35px) rotate(360deg); opacity: 0; }
         }
     </style>
 </head>
 <body class="antialiased selection:bg-sky-400/30 selection:text-white">
 
-    <!-- Animated Aurora Borealis Layer -->
+    <!-- Animated Aurora Borealis & Overhead Spotlight Layers -->
     <div class="aurora-ribbon animate-aurora-wave" aria-hidden="true"></div>
+    <div class="aurora-ribbon-gold animate-aurora-wave" style="animation-delay: -5s;" aria-hidden="true"></div>
+    <div id="stageSpotlightBeam" class="stage-spotlight-beam" aria-hidden="true"></div>
 
-    <!-- Decorative Snowflakes Container (Populated lightly via JS) -->
+    <!-- Decorative 3-Layer Snowflakes Container -->
     <div id="snowLayer" class="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true"></div>
 
     <!-- ========================================================================= -->
-    <!-- TOP NAVIGATION HEADER (COMPACT FOR IPAD)                                  -->
+    <!-- TOP NAVIGATION HEADER                                                     -->
     <!-- ========================================================================= -->
-    <header class="relative z-20 bg-winter-night/85 backdrop-blur-md border-b border-sky-400/20 sticky top-0 shadow-lg">
+    <header id="mainHeader" class="relative z-20 bg-winter-night/85 backdrop-blur-md border-b border-sky-400/20 sticky top-0 shadow-lg">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
             <!-- Brand -->
             <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-sky-400 via-blue-600 to-indigo-700 flex items-center justify-center text-xl shadow-lg shadow-sky-500/25 border border-sky-300/40 shrink-0">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-sky-400 via-blue-600 to-indigo-700 flex items-center justify-center text-xl shadow-lg shadow-sky-500/25 border border-amber-300/45 shrink-0">
                     ❄️
                 </div>
                 <div>
                     <h1 class="font-display text-lg sm:text-xl font-bold tracking-tight text-white leading-none">
-                        Winter Camp Lucky Draw
+                        Winter Camp 2027
                     </h1>
                     <p class="text-[11px] text-sky-200/75 font-medium mt-0.5 hidden sm:block">
-                        Room: <strong id="eventCodeLabel" class="font-mono text-amber-300">WINTER-CAMP</strong>
+                        Lucky Draw Gala · Room: <strong id="eventCodeLabel" class="font-mono text-amber-300">WINTER-CAMP-2027</strong>
                     </p>
                 </div>
             </div>
@@ -208,13 +308,18 @@
                     <span id="cloudStatusText">Connecting...</span>
                 </div>
 
+                <!-- Projector / Presentation Mode Toggle -->
+                <button onclick="toggleProjectorMode()" id="projectorModeBtn" title="Toggle Projector Mode (P)" class="touch-manipulation flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 text-amber-200 border border-amber-300/35 text-xs font-bold transition-colors">
+                    <span>📽️</span> <span class="hidden sm:inline">Projector</span>
+                </button>
+
                 <!-- Fullscreen Projector Toggle -->
-                <button onclick="toggleFullscreen()" id="fullscreenBtn" title="Toggle Fullscreen Mode" class="touch-manipulation hidden sm:flex items-center gap-1 px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sky-100 border border-sky-300/25 text-xs font-bold transition-colors">
+                <button onclick="toggleFullscreen()" id="fullscreenBtn" title="Toggle Fullscreen Mode (F)" class="touch-manipulation hidden sm:flex items-center gap-1 px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sky-100 border border-sky-300/25 text-xs font-bold transition-colors">
                     <span>🖥️</span>
                 </button>
 
                 <!-- Sound Toggle -->
-                <button onclick="toggleSound()" id="soundToggleBtn" title="Toggle Sound Effects" class="touch-manipulation p-2 rounded-xl bg-white/10 hover:bg-white/20 text-sky-100 border border-sky-300/25 transition-colors" aria-label="Toggle Sound">
+                <button onclick="toggleSound()" id="soundToggleBtn" title="Toggle Sound Effects (M)" class="touch-manipulation p-2 rounded-xl bg-white/10 hover:bg-white/20 text-sky-100 border border-sky-300/25 transition-colors" aria-label="Toggle Sound">
                     <span id="soundIcon">🔊</span>
                 </button>
             </div>
@@ -227,18 +332,18 @@
     <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-4">
 
         <!-- Loading Screen -->
-        <div id="loadingOverlay" class="flex flex-col items-center justify-center py-28 text-center space-y-4">
+        <div id="loadingOverlay" class="flex flex-col items-center justify-center py-14 sm:py-20 text-center space-y-4">
             <div class="w-16 h-16 rounded-3xl bg-gradient-to-br from-sky-400 to-indigo-600 flex items-center justify-center text-3xl shadow-xl animate-bounce">
                 ❄️
             </div>
-            <h2 class="font-display text-2xl font-bold text-white">Warming Up the Winter Stage...</h2>
+            <h2 class="font-display text-2xl font-bold text-white">Warming Up the 2027 Winter Gala Stage...</h2>
             <p class="text-sm text-sky-200/75 font-medium">Loading saved camper roster & past winners</p>
         </div>
 
         <!-- ===================================================================== -->
-        <!-- TAB 1: PURE DRAWING STAGE (FITS SINGLE IPAD SCREEN, ZERO CLUTTER)     -->
+        <!-- TAB 1: WINTER WONDERLAND GALA DRAWING STAGE (TOP-ANCHORED FOR EMBEDS) -->
         <!-- ===================================================================== -->
-        <section id="view-stage" class="hidden min-h-[calc(100dvh-96px)] flex flex-col justify-center max-w-4xl mx-auto space-y-4 animate-pop-in">
+        <section id="view-stage" class="hidden max-w-5xl mx-auto pt-2 sm:pt-4 lg:pt-6 pb-10 space-y-4 animate-pop-in">
             <!-- Empty Roster Helper Banner (Only shown when roster is empty) -->
             <div id="emptyRosterNotice" class="hidden bg-gradient-to-r from-sky-500/20 via-indigo-500/20 to-amber-500/20 border-2 border-dashed border-sky-300/50 rounded-3xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 animate-pop-in">
                 <div class="flex items-center gap-3 text-center sm:text-left">
@@ -253,40 +358,48 @@
                 </button>
             </div>
 
-            <!-- PURE WINTER SLOT-DRUM CARD (DESIGNED TO FIT IPAD LANDSCAPE & PORTRAIT) -->
-            <div class="bg-gradient-to-b from-winter-slate/90 via-winter-deep/95 to-winter-night rounded-[2rem] p-5 sm:p-7 shadow-2xl border-2 border-sky-400/35 space-y-5 relative overflow-hidden">
-                <!-- Glowing Marquee Lights -->
-                <div class="flex justify-between items-center px-2 select-none" aria-hidden="true">
+            <!-- 2027 WINTER WONDERLAND GALA SLOT-DRUM CARD -->
+            <div id="stageCard" class="bg-gradient-to-b from-[#16274D]/92 via-[#0E1A36]/96 to-[#070E20]/98 backdrop-blur-xl rounded-[2rem] p-5 sm:p-8 shadow-[0_24px_80px_rgba(0,0,0,0.65),0_0_55px_rgba(56,189,248,0.16)] border-2 border-amber-300/30 ring-1 ring-inset ring-sky-300/15 space-y-5 relative overflow-hidden">
+                <!-- Upgraded Top Gala Marquee Lights -->
+                <div class="flex justify-between items-center px-3 py-1.5 rounded-full bg-black/25 border border-amber-300/20 select-none" aria-hidden="true">
                     <span class="w-2.5 h-2.5 rounded-full bg-sky-300 shadow-[0_0_12px_#7DD3FC] animate-marquee-blink" style="animation-delay: 0s;"></span>
-                    <span class="w-2.5 h-2.5 rounded-full bg-amber-300 shadow-[0_0_12px_#FDE68A] animate-marquee-blink" style="animation-delay: 0.2s;"></span>
-                    <span class="w-2.5 h-2.5 rounded-full bg-sky-200 shadow-[0_0_12px_#BAE6FD] animate-marquee-blink" style="animation-delay: 0.4s;"></span>
-                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_12px_#FBBF24] animate-marquee-blink" style="animation-delay: 0.6s;"></span>
-                    <span class="w-2.5 h-2.5 rounded-full bg-sky-300 shadow-[0_0_12px_#7DD3FC] animate-marquee-blink" style="animation-delay: 0.8s;"></span>
-                    <span class="w-2.5 h-2.5 rounded-full bg-amber-300 shadow-[0_0_12px_#FDE68A] animate-marquee-blink" style="animation-delay: 1.0s;"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-300 shadow-[0_0_12px_#FDE68A] animate-marquee-blink" style="animation-delay: 0.15s;"></span>
                     <span class="w-2.5 h-2.5 rounded-full bg-sky-200 shadow-[0_0_12px_#BAE6FD] animate-marquee-blink" style="animation-delay: 0.3s;"></span>
-                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_12px_#FBBF24] animate-marquee-blink" style="animation-delay: 0.7s;"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_12px_#FBBF24] animate-marquee-blink" style="animation-delay: 0.45s;"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-sky-300 shadow-[0_0_12px_#7DD3FC] animate-marquee-blink" style="animation-delay: 0.6s;"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-300 shadow-[0_0_12px_#FDE68A] animate-marquee-blink" style="animation-delay: 0.75s;"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-sky-200 shadow-[0_0_12px_#BAE6FD] animate-marquee-blink" style="animation-delay: 0.9s;"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_12px_#FBBF24] animate-marquee-blink" style="animation-delay: 1.05s;"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-sky-300 shadow-[0_0_12px_#7DD3FC] animate-marquee-blink" style="animation-delay: 0.1s;"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-300 shadow-[0_0_12px_#FDE68A] animate-marquee-blink" style="animation-delay: 0.25s;"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-sky-200 shadow-[0_0_12px_#BAE6FD] animate-marquee-blink" style="animation-delay: 0.4s;"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_12px_#FBBF24] animate-marquee-blink" style="animation-delay: 0.55s;"></span>
+                    <span class="hidden sm:inline-block w-2.5 h-2.5 rounded-full bg-sky-300 shadow-[0_0_12px_#7DD3FC] animate-marquee-blink" style="animation-delay: 0.7s;"></span>
+                    <span class="hidden sm:inline-block w-2.5 h-2.5 rounded-full bg-amber-300 shadow-[0_0_12px_#FDE68A] animate-marquee-blink" style="animation-delay: 0.85s;"></span>
+                    <span class="hidden md:inline-block w-2.5 h-2.5 rounded-full bg-sky-200 shadow-[0_0_12px_#BAE6FD] animate-marquee-blink" style="animation-delay: 1.0s;"></span>
+                    <span class="hidden md:inline-block w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_12px_#FBBF24] animate-marquee-blink" style="animation-delay: 0.2s;"></span>
                 </div>
 
                 <!-- Compact Prize & Pool Status Header -->
-                <div class="text-center space-y-2">
-                    <h2 id="stagePrizeHeading" class="font-display text-3xl sm:text-4xl font-bold frost-gold-shimmer leading-tight">
-                        ❄️ Winter Camp Lucky Draw ❄️
+                <div class="text-center space-y-2.5">
+                    <h2 id="stagePrizeHeading" class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight drop-shadow-[0_3px_14px_rgba(0,0,0,0.65)]">
+                        <span>❄️</span> <span class="frost-gold-shimmer">Winter Camp 2027 Lucky Draw</span> <span>❄️</span>
                     </h2>
-                    <div class="flex flex-wrap items-center justify-center gap-2 text-xs font-bold">
-                        <span id="stageDrawCountPill" class="px-3 py-1 rounded-full bg-sky-400/15 border border-sky-300/30 text-sky-200">
+                    <div class="flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm font-bold">
+                        <span id="stageDrawCountPill" class="px-3.5 py-1 rounded-full bg-sky-950/80 border border-sky-300/35 text-sky-100 shadow-sm">
                             🎟️ Drawing 1 Winner
                         </span>
-                        <span id="stagePoolPill" class="px-3 py-1 rounded-full bg-emerald-400/15 border border-emerald-300/30 text-emerald-200">
+                        <span id="stagePoolPill" class="px-3.5 py-1 rounded-full bg-emerald-950/75 border border-emerald-300/35 text-emerald-200 shadow-sm">
                             🏕️ 0 Eligible
                         </span>
-                        <span id="stageModePill" class="px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/30 text-amber-200">
+                        <span id="stageModePill" class="px-3.5 py-1 rounded-full bg-amber-950/75 border border-amber-300/35 text-amber-200 shadow-sm">
                             ⚡ Normal Spin
                         </span>
                     </div>
                 </div>
 
-                <!-- THE WINTER SLOT-DRUM VIEWPORT -->
-                <div id="drumViewport" class="drum-viewport rounded-3xl border-2 border-sky-400/40 px-4 py-7 sm:py-9 text-center space-y-3.5 shadow-inner">
+                <!-- THE 3D WINTER SLOT-DRUM VIEWPORT -->
+                <div id="drumViewport" class="drum-viewport rounded-3xl border-2 border-sky-400/40 px-4 py-7 sm:py-9 text-center space-y-3.5">
                     <!-- Status Pill -->
                     <div id="drumStatusLabel" class="text-xs sm:text-sm font-extrabold uppercase tracking-[0.2em] text-sky-300">
                         ✨ Ready to Spin ✨
@@ -295,26 +408,28 @@
                     <!-- Single-Winner 3-Slot Vertical Roller -->
                     <div id="singleDrumView" class="space-y-3 py-1 select-none">
                         <!-- Above Name (Faded) -->
-                        <div id="drumSlotTop" class="drum-slot-side font-display text-xl sm:text-2xl font-semibold text-sky-200 truncate px-4 min-h-[2rem]">
+                        <div id="drumSlotTop" class="drum-slot-side font-display text-lg sm:text-2xl font-semibold text-sky-200/80 truncate px-4 min-h-[2rem]">
                             ❄️ • • • ❄️
                         </div>
 
-                        <!-- Center Active Spotlight Bar -->
-                        <div id="drumCenterBar" class="mx-auto max-w-2xl rounded-2xl bg-gradient-to-r from-sky-500/20 via-amber-400/20 to-sky-500/20 border-2 border-sky-300/50 py-5 sm:py-6 px-4 sm:px-8 transition-all">
-                            <div id="drumSlotCenter" class="drum-slot-center font-display text-3xl sm:text-5xl md:text-6xl font-bold text-white tracking-tight break-words leading-tight">
+                        <!-- Center Active Spotlight Bar with Golden Pointer Accents -->
+                        <div id="drumCenterBar" class="relative mx-auto max-w-3xl rounded-2xl bg-gradient-to-r from-sky-500/20 via-amber-400/20 to-sky-500/20 border-2 border-sky-300/50 py-5 sm:py-6 px-6 sm:px-12 transition-all">
+                            <span class="hidden sm:flex items-center justify-center absolute left-3 top-1/2 -translate-y-1/2 text-amber-300/85 text-lg drop-shadow-[0_0_8px_rgba(251,191,36,0.7)]" aria-hidden="true">▶</span>
+                            <div id="drumSlotCenter" class="drum-slot-center font-display text-3xl sm:text-5xl lg:text-6xl font-bold text-white tracking-tight break-words leading-tight drop-shadow-[0_4px_18px_rgba(0,0,0,0.9)]">
                                 ❄️ Tap Spin! ❄️
                             </div>
+                            <span class="hidden sm:flex items-center justify-center absolute right-3 top-1/2 -translate-y-1/2 text-amber-300/85 text-lg drop-shadow-[0_0_8px_rgba(251,191,36,0.7)]" aria-hidden="true">◀</span>
                         </div>
 
                         <!-- Below Name (Faded) -->
-                        <div id="drumSlotBottom" class="drum-slot-side font-display text-xl sm:text-2xl font-semibold text-sky-200 truncate px-4 min-h-[2rem]">
+                        <div id="drumSlotBottom" class="drum-slot-side font-display text-lg sm:text-2xl font-semibold text-sky-200/80 truncate px-4 min-h-[2rem]">
                             ❄️ • • • ❄️
                         </div>
                     </div>
 
-                    <!-- Multi-Winner Showcase Grid (Scrolls cleanly inside drum if drawing 10) -->
+                    <!-- Multi-Winner Showcase Grid -->
                     <div id="multiWinnerView" class="hidden py-1">
-                        <div id="multiWinnerGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-w-2xl mx-auto max-h-[240px] overflow-y-auto pr-1">
+                        <div id="multiWinnerGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-4xl mx-auto max-h-[280px] sm:max-h-[320px] overflow-y-auto pr-1">
                             <!-- Populated after multi-draw finishes -->
                         </div>
                     </div>
@@ -325,9 +440,9 @@
                     </div>
                 </div>
 
-                <!-- BIG IPAD-FRIENDLY SPIN BUTTON & COMPACT POST-DRAW ACTIONS -->
+                <!-- BIG SPIN BUTTON & COMPACT POST-DRAW ACTIONS -->
                 <div class="flex flex-col items-center gap-3 pt-1">
-                    <button onclick="startWinterDraw()" id="spinBtn" class="touch-manipulation w-full sm:w-auto sm:min-w-[320px] px-10 py-4 sm:py-5 rounded-2xl bg-gradient-to-r from-amber-300 via-amber-400 to-orange-500 hover:from-amber-200 hover:to-orange-400 active:scale-95 text-winter-night font-display text-2xl sm:text-3xl font-extrabold shadow-[0_0_36px_rgba(251,191,36,0.5)] transition-all flex items-center justify-center gap-3">
+                    <button onclick="startWinterDraw()" id="spinBtn" class="touch-manipulation w-full sm:w-auto sm:min-w-[340px] px-10 py-4 sm:py-5 rounded-2xl bg-gradient-to-r from-amber-300 via-amber-400 to-orange-500 hover:from-amber-200 hover:to-orange-400 active:scale-95 text-winter-night font-display text-2xl sm:text-3xl font-extrabold shadow-[0_0_36px_rgba(251,191,36,0.55)] border border-amber-100/50 transition-all flex items-center justify-center gap-3">
                         <span>🎰</span>
                         <span id="spinBtnText">SPIN THE DRUM!</span>
                     </button>
@@ -340,6 +455,13 @@
                         <button onclick="triggerWinterFireworks()" class="touch-manipulation px-4 py-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/35 text-amber-200 border border-amber-300/40 text-xs font-bold transition-colors flex items-center gap-1.5">
                             <span>🎆</span> <span>Extra Fireworks</span>
                         </button>
+                    </div>
+
+                    <!-- Subtle Bottom Gala Trim -->
+                    <div class="w-full pt-1 flex items-center justify-center gap-3 opacity-80 select-none" aria-hidden="true">
+                        <div class="h-px flex-1 bg-gradient-to-r from-transparent via-amber-300/40 to-amber-300/60"></div>
+                        <span class="text-[11px] font-display tracking-[0.25em] uppercase text-amber-200/80">✦ Winter Wonderland Gala 2027 ✦</span>
+                        <div class="h-px flex-1 bg-gradient-to-l from-transparent via-amber-300/40 to-amber-300/60"></div>
                     </div>
                 </div>
             </div>
@@ -666,8 +788,78 @@
 
     </main>
 
-    <!-- CUSTOM CONFIRMATION DIALOG -->
-    <div id="customDialogModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <!-- FLOATING PROJECTOR MODE CONTROL PILL (Shown only in Projector Mode) -->
+    <div id="projectorPill" class="hidden fixed bottom-4 right-4 z-40 max-w-[calc(100vw-2rem)]">
+        <div class="flex flex-wrap items-center gap-2 px-3 py-2 rounded-full bg-winter-night/90 backdrop-blur-xl border border-sky-300/35 shadow-[0_12px_40px_rgba(0,0,0,0.7)] text-xs font-bold">
+            <span id="pillPrizeBadge" class="max-w-[160px] truncate text-amber-200 px-2">🎁 Winter Camp 2027</span>
+            <span id="pillEligibleBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-400/15 border border-emerald-300/30 text-emerald-200">🎟️ 0</span>
+            <button type="button" id="pillSpinBtn" onclick="startWinterDraw()" class="touch-manipulation px-3 py-1.5 rounded-full bg-gradient-to-r from-amber-300 to-orange-500 hover:from-amber-200 hover:to-orange-400 text-winter-night font-extrabold shadow-md transition-all">
+                🎰 Spin
+            </button>
+            <button type="button" onclick="toggleFullscreen()" title="Fullscreen (F)" class="touch-manipulation px-2.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-sky-100 border border-sky-300/25 transition-colors">
+                🖥️ F
+            </button>
+            <button type="button" onclick="toggleSound()" title="Toggle Sound (M)" class="touch-manipulation px-2.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-sky-100 border border-sky-300/25 transition-colors">
+                <span id="pillSoundIcon">🔊</span> M
+            </button>
+            <button type="button" onclick="toggleProjectorMode(false)" title="Exit Projector Mode (P)" class="touch-manipulation px-3 py-1.5 rounded-full bg-sky-500/20 hover:bg-sky-500/35 text-sky-100 border border-sky-300/30 transition-colors">
+                ✕ Exit (P)
+            </button>
+        </div>
+    </div>
+
+    <!-- FULL-SCREEN WINNER CELEBRATION MODAL -->
+    <div id="celebrationModal" class="hidden fixed inset-0 z-50 bg-[#040918]/90 backdrop-blur-xl overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="celebrationPrizeBanner">
+        <div class="relative min-h-full w-full flex items-center justify-center p-4 sm:p-6 overflow-hidden" onclick="if (event.target === this) closeCelebrationModal()">
+            <!-- Animated Radial Spotlight Rays -->
+            <div class="celebration-rays" aria-hidden="true"></div>
+
+            <!-- Inner Celebration Card -->
+            <div class="relative z-10 w-full max-w-4xl rounded-[2rem] bg-gradient-to-b from-[#172A54]/95 via-[#0D1936]/98 to-[#070E20]/98 border-2 border-amber-300/60 shadow-[0_0_90px_rgba(251,191,36,0.35),0_25px_70px_rgba(0,0,0,0.85)] p-6 sm:p-10 text-center space-y-6 animate-pop-in">
+                <!-- Close Button -->
+                <button type="button" onclick="closeCelebrationModal()" aria-label="Close Celebration" title="Close (Esc)"
+                    class="touch-manipulation absolute top-4 right-4 sm:top-5 sm:right-5 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 border border-sky-300/25 text-sky-100 hover:text-white font-bold text-lg flex items-center justify-center transition-colors">
+                    ✕
+                </button>
+
+                <!-- Top Emblem & Meta Pill -->
+                <div class="space-y-3 pt-1">
+                    <div id="celebrationEmblem" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-amber-300 via-amber-400 to-orange-500 flex items-center justify-center text-3xl sm:text-4xl shadow-[0_0_35px_rgba(251,191,36,0.65)] mx-auto animate-float-slow border-2 border-amber-100/70">
+                        👑
+                    </div>
+                    <div>
+                        <span id="celebrationMetaPill" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-sky-400/15 border border-sky-300/35 text-sky-200 text-xs sm:text-sm font-extrabold uppercase tracking-[0.18em]">
+                            ✨ WINTER CAMP 2027 · ROUND #1 ✨
+                        </span>
+                    </div>
+                    <div id="celebrationPrizeBanner" class="inline-block max-w-full px-5 py-2 rounded-2xl bg-gradient-to-r from-amber-400/20 via-amber-300/25 to-amber-400/20 border border-amber-300/45 text-amber-200 font-display text-xl sm:text-2xl font-bold shadow-inner break-words">
+                        🎁 Winter Camp Prize
+                    </div>
+                </div>
+
+                <!-- Winner Name(s) Display -->
+                <div id="celebrationWinnersArea" class="py-2">
+                    <!-- Populated via JS for 1 or N winners -->
+                </div>
+
+                <!-- Quick Actions Footer -->
+                <div class="flex flex-wrap items-center justify-center gap-3 pt-2 border-t border-sky-300/15">
+                    <button type="button" onclick="triggerCelebrationFireworks()" class="touch-manipulation px-5 py-3 rounded-xl bg-amber-400/20 hover:bg-amber-400/35 text-amber-200 border border-amber-300/45 text-sm font-extrabold transition-colors flex items-center gap-2">
+                        <span>🎆</span> <span>Extra Fireworks</span>
+                    </button>
+                    <button type="button" id="celebrationUndoBtn" onclick="undoLastDrawBatch()" class="hidden touch-manipulation px-5 py-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 border border-rose-400/45 text-sm font-extrabold transition-colors flex items-center gap-2">
+                        <span>↩️</span> <span>Absent / Undo Last Draw</span>
+                    </button>
+                    <button type="button" id="celebrationNextBtn" onclick="closeCelebrationModal()" class="touch-manipulation px-7 py-3 rounded-xl bg-gradient-to-r from-amber-300 via-amber-400 to-orange-500 hover:from-amber-200 hover:to-orange-400 text-winter-night font-display text-base sm:text-lg font-extrabold shadow-[0_0_28px_rgba(251,191,36,0.45)] transition-all flex items-center gap-2">
+                        🎰 Next Draw
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CUSTOM CONFIRMATION DIALOG (Sits above Celebration Modal) -->
+    <div id="customDialogModal" class="hidden fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-winter-deep rounded-3xl max-w-sm w-full p-6 shadow-2xl border-2 border-sky-400/40 animate-pop-in space-y-4 text-white">
             <h3 id="dialogTitle" class="font-display text-xl font-bold text-amber-300">Confirm Action</h3>
             <p id="dialogMessage" class="text-sm text-sky-100/85 font-medium leading-relaxed"></p>
@@ -683,7 +875,7 @@
     </div>
 
     <!-- TOAST NOTIFICATION BANNER -->
-    <div id="toastBanner" class="fixed top-20 right-4 z-50 hidden bg-winter-night/95 text-white px-4 py-3 rounded-2xl shadow-2xl border border-amber-400/50 text-sm font-bold flex items-center gap-2 animate-pop-in">
+    <div id="toastBanner" class="fixed top-20 right-4 z-[70] hidden bg-winter-night/95 text-white px-4 py-3 rounded-2xl shadow-2xl border border-amber-400/50 text-sm font-bold flex items-center gap-2 animate-pop-in">
         <span id="toastIcon">❄️</span>
         <span id="toastText">Notification</span>
     </div>
@@ -727,11 +919,17 @@
 
         // Allow optional ?room=MYCAMP in URL so you can run separate events if desired
         const urlParams = new URLSearchParams(window.location.search);
-        const roomCode = (urlParams.get('room') || 'WINTER-CAMP-2026').replace(/[^a-zA-Z0-9_-]/g, '').toUpperCase() || 'WINTER-CAMP-2026';
+        const roomCode = (urlParams.get('room') || 'WINTER-CAMP-2027').replace(/[^a-zA-Z0-9_-]/g, '').toUpperCase() || 'WINTER-CAMP-2027';
 
         // =========================================================================
-        // 2. APPLICATION STATE
+        // 2. APPLICATION STATE & SAFE LOCAL PREFERENCES
         // =========================================================================
+        const IDLE_DRUM_TEXT = '❄️ Tap Spin! ❄️';
+        const PREF_KEYS = {
+            spinMode: 'wc2027_spin_mode',
+            soundEnabled: 'wc2027_sound_enabled',
+            projectorMode: 'wc2027_projector_mode'
+        };
         const WINTER_BADGES = ['⛄', '❄️', '🎿', '🧣', '🦌', '🌟', '🛷', '🧤', '🎄', '🐧'];
         const DEFAULT_QUICK_PRIZES = [
             '🎁 Mystery Gift Box',
@@ -739,6 +937,21 @@
             '🍫 Hot Cocoa & Snacks',
             '🏆 Grand Prize'
         ];
+
+        function readLocalPref(key, fallback) {
+            try {
+                const val = window.localStorage.getItem(key);
+                return val !== null ? val : fallback;
+            } catch (_) {
+                return fallback;
+            }
+        }
+
+        function writeLocalPref(key, value) {
+            try {
+                window.localStorage.setItem(key, String(value));
+            } catch (_) {}
+        }
 
         const appState = {
             user: null,
@@ -753,9 +966,11 @@
             isSpinning: false,
             lastDrawBatchIds: [], // Stores winner record IDs from the most recent spin for quick Undo
             soundEnabled: true,
+            projectorMode: false,
             rosterFilter: 'all',
             rosterRenderLimit: 90,
-            hasLoadedCloud: false
+            hasLoadedCloud: false,
+            hasInitialRevealed: false
         };
 
         // =========================================================================
@@ -829,6 +1044,23 @@
                 .replace(/'/g, '&#39;');
         }
 
+        function formatPrizeDisplay(prizeText, fallback = 'Winter Camp Prize') {
+            const clean = String(prizeText || '').trim();
+            if (!clean) return `🎁 ${fallback}`;
+            if (/^\p{Extended_Pictographic}/u.test(clean)) return clean;
+            return `🎁 ${clean}`;
+        }
+
+        function renderShimmerHtml(str) {
+            const text = String(str ?? '');
+            const emojiRe = /(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*)/gu;
+            return text.split(emojiRe).map((part, idx) => {
+                if (!part) return '';
+                if (idx % 2 === 1) return `<span>${escapeHtml(part)}</span>`;
+                return `<span class="frost-gold-shimmer">${escapeHtml(part)}</span>`;
+            }).join('');
+        }
+
         function secureRandomFloat() {
             if (window.crypto && window.crypto.getRandomValues) {
                 const arr = new Uint32Array(1);
@@ -870,13 +1102,13 @@
 
             label.textContent = text;
             if (state === 'saved') {
-                pill.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-xs font-bold text-emerald-300';
+                pill.className = 'hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-xs font-bold text-emerald-300';
                 dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
             } else if (state === 'saving') {
-                pill.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-500/15 border border-sky-400/30 text-xs font-bold text-sky-300';
+                pill.className = 'hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-sky-500/15 border border-sky-400/30 text-xs font-bold text-sky-300';
                 dot.className = 'w-2 h-2 rounded-full bg-sky-400 animate-ping';
             } else {
-                pill.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/30 text-xs font-bold text-amber-300';
+                pill.className = 'hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/30 text-xs font-bold text-amber-300';
                 dot.className = 'w-2 h-2 rounded-full bg-amber-400';
             }
         }
@@ -911,15 +1143,57 @@
             document.getElementById('eventCodeLabel').textContent = roomCode;
             initSnowflakes();
 
-            // Spacebar shortcut to spin on the Draw Stage when not typing in an input
+            // Hydrate device-local preferences safely (works inside sandboxed iframes)
+            const savedSpinMode = readLocalPref(PREF_KEYS.spinMode, 'normal');
+            appState.spinMode = savedSpinMode === 'suspense' ? 'suspense' : 'normal';
+            applySpinModeUI(appState.spinMode);
+
+            appState.soundEnabled = readLocalPref(PREF_KEYS.soundEnabled, 'true') !== 'false';
+            applySoundUI();
+
+            appState.projectorMode = readLocalPref(PREF_KEYS.projectorMode, 'false') === 'true';
+
+            // Global keyboard shortcuts (Space, Esc, P, F, M)
             window.addEventListener('keydown', (e) => {
-                if (e.code === 'Space' && appState.activeTab === 'stage' && !appState.isSpinning) {
-                    const tag = (document.activeElement?.tagName || '').toLowerCase();
-                    const dialogOpen = !document.getElementById('customDialogModal').classList.contains('hidden');
-                    if (tag !== 'input' && tag !== 'textarea' && tag !== 'select' && !dialogOpen) {
+                if (e.ctrlKey || e.metaKey || e.altKey) return;
+                const activeEl = document.activeElement;
+                const tag = (activeEl?.tagName || '').toLowerCase();
+                if (tag === 'input' || tag === 'textarea' || tag === 'select' || activeEl?.isContentEditable) {
+                    return;
+                }
+
+                const dialogOpen = !document.getElementById('customDialogModal').classList.contains('hidden');
+                const celebrationOpen = !document.getElementById('celebrationModal').classList.contains('hidden');
+
+                if (e.key === 'Escape') {
+                    if (dialogOpen) {
                         e.preventDefault();
-                        startWinterDraw();
+                        closeCustomDialog();
+                    } else if (celebrationOpen) {
+                        e.preventDefault();
+                        closeCelebrationModal();
                     }
+                    return;
+                }
+
+                if (dialogOpen || celebrationOpen) return;
+
+                if (e.code === 'Space' && appState.activeTab === 'stage' && !appState.isSpinning) {
+                    e.preventDefault();
+                    startWinterDraw();
+                    return;
+                }
+
+                const keyLower = (e.key || '').toLowerCase();
+                if (keyLower === 'p') {
+                    e.preventDefault();
+                    toggleProjectorMode();
+                } else if (keyLower === 'f') {
+                    e.preventDefault();
+                    toggleFullscreen();
+                } else if (keyLower === 'm') {
+                    e.preventDefault();
+                    toggleSound();
                 }
             });
 
@@ -986,8 +1260,13 @@
         }
 
         function finishInitialReveal() {
+            if (appState.hasInitialRevealed) return;
+            appState.hasInitialRevealed = true;
             document.getElementById('loadingOverlay').classList.add('hidden');
             switchTab(appState.activeTab);
+            if (appState.projectorMode) {
+                applyProjectorMode(true, true);
+            }
         }
 
         function generateSampleCampers(count = 300) {
@@ -1037,13 +1316,14 @@
         window.updateStagePills = function() {
             const eligible = getEligibleCampers().length;
             const drawCount = parseInt(document.getElementById('drawCountSelect')?.value, 10) || 1;
-            const prizeText = appState.currentPrize || '';
+            const prizeText = (appState.currentPrize || '').trim();
 
             const heading = document.getElementById('stagePrizeHeading');
             if (heading) {
-                heading.textContent = prizeText
-                    ? `🎁 ${prizeText}`
-                    : '❄️ Winter Camp Lucky Draw ❄️';
+                const headingText = prizeText
+                    ? formatPrizeDisplay(prizeText)
+                    : '❄️ Winter Camp 2027 Lucky Draw ❄️';
+                heading.innerHTML = renderShimmerHtml(headingText);
             }
 
             const countPill = document.getElementById('stageDrawCountPill');
@@ -1059,6 +1339,16 @@
             const modePill = document.getElementById('stageModePill');
             if (modePill) {
                 modePill.textContent = appState.spinMode === 'suspense' ? '🥁 Grand Suspense' : '⚡ Normal Spin';
+            }
+
+            const pillPrize = document.getElementById('pillPrizeBadge');
+            if (pillPrize) {
+                pillPrize.textContent = formatPrizeDisplay(prizeText, 'Winter Camp 2027');
+            }
+
+            const pillEligible = document.getElementById('pillEligibleBadge');
+            if (pillEligible) {
+                pillEligible.textContent = `🎟️ ${eligible}`;
             }
         };
 
@@ -1235,17 +1525,26 @@
             }).join('');
         }
 
-        window.setSpinMode = function(mode) {
-            appState.spinMode = mode;
+        function applySpinModeUI(mode) {
             const normBtn = document.getElementById('mode-normal');
             const suspBtn = document.getElementById('mode-suspense');
+            if (!normBtn || !suspBtn) return;
             if (mode === 'suspense') {
                 suspBtn.className = 'touch-manipulation py-2.5 rounded-lg text-xs sm:text-sm font-extrabold bg-gradient-to-r from-amber-400 to-orange-500 text-winter-night transition-all';
                 normBtn.className = 'touch-manipulation py-2.5 rounded-lg text-xs sm:text-sm font-extrabold text-sky-200 hover:bg-white/10 transition-all';
-                showToast("🥁 Grand Suspense Mode ON!", "✨");
             } else {
                 normBtn.className = 'touch-manipulation py-2.5 rounded-lg text-xs sm:text-sm font-extrabold bg-sky-500 text-white transition-all';
                 suspBtn.className = 'touch-manipulation py-2.5 rounded-lg text-xs sm:text-sm font-extrabold text-amber-200 hover:bg-white/10 transition-all';
+            }
+        }
+
+        window.setSpinMode = function(mode) {
+            const normalized = mode === 'suspense' ? 'suspense' : 'normal';
+            appState.spinMode = normalized;
+            applySpinModeUI(normalized);
+            writeLocalPref(PREF_KEYS.spinMode, normalized);
+            if (normalized === 'suspense') {
+                showToast("🥁 Grand Suspense Mode ON!", "✨");
             }
             updateStagePills();
             AudioEngine.playClick();
@@ -1258,8 +1557,116 @@
         };
 
         // =========================================================================
-        // 7. WINTER SLOT-DRUM LUCKY DRAW ENGINE (BUILT FOR 300+ NAMES)
+        // 7. WINTER SLOT-DRUM LUCKY DRAW ENGINE & CELEBRATION MODAL
         // =========================================================================
+        function syncSpinButtonState(isSpinning) {
+            const spinBtn = document.getElementById('spinBtn');
+            const spinBtnText = document.getElementById('spinBtnText');
+            const pillSpinBtn = document.getElementById('pillSpinBtn');
+            if (spinBtn) {
+                spinBtn.disabled = isSpinning;
+                spinBtn.classList.toggle('opacity-60', isSpinning);
+            }
+            if (spinBtnText) {
+                spinBtnText.textContent = isSpinning ? 'SPINNING...' : 'SPIN THE DRUM!';
+            }
+            if (pillSpinBtn) {
+                pillSpinBtn.disabled = isSpinning;
+                pillSpinBtn.classList.toggle('opacity-60', isSpinning);
+                pillSpinBtn.textContent = isSpinning ? '⏳ Spinning...' : '🎰 Spin';
+            }
+        }
+
+        function resetStageDrumToIdle(statusText = '✨ Ready to Spin ✨', footerText = 'Tap the big golden button below to pick a winner!') {
+            document.body.classList.remove('stage-spinning', 'stage-winner-locked');
+            document.getElementById('drumViewport')?.classList.remove('drum-spinning');
+            document.getElementById('drumCenterBar')?.classList.remove('drum-locked', 'drum-suspense');
+            document.getElementById('singleDrumView')?.classList.remove('hidden');
+            document.getElementById('multiWinnerView')?.classList.add('hidden');
+            document.getElementById('postDrawQuickBar')?.classList.add('hidden');
+
+            document.getElementById('drumStatusLabel').textContent = statusText;
+            document.getElementById('drumSlotTop').textContent = '❄️ • • • ❄️';
+            document.getElementById('drumSlotCenter').textContent = IDLE_DRUM_TEXT;
+            document.getElementById('drumSlotBottom').textContent = '❄️ • • • ❄️';
+            document.getElementById('drumFooterMessage').textContent = footerText;
+        }
+
+        function getMultiGridColumnClass(count, forModal = false) {
+            if (count <= 3) return 'grid-cols-1 sm:grid-cols-3';
+            if (forModal) return 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3';
+            if (count <= 6) return 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3';
+            return 'grid-cols-1 sm:grid-cols-2';
+        }
+
+        function openCelebrationModal({ winners, prizeName, baseRound = 0, isReplay = false }) {
+            const modal = document.getElementById('celebrationModal');
+            const metaPill = document.getElementById('celebrationMetaPill');
+            const prizeBanner = document.getElementById('celebrationPrizeBanner');
+            const winnersArea = document.getElementById('celebrationWinnersArea');
+            const undoBtn = document.getElementById('celebrationUndoBtn');
+            const nextBtn = document.getElementById('celebrationNextBtn');
+            if (!modal || !winners || winners.length === 0) return;
+
+            if (isReplay) {
+                metaPill.textContent = `✨ SPOTLIGHT REPLAY · ROUND #${winners[0].round} ✨`;
+            } else if (winners.length === 1) {
+                metaPill.textContent = `✨ WINTER CAMP 2027 · ROUND #${winners[0].round} ✨`;
+            } else {
+                const startRound = baseRound + 1;
+                const endRound = baseRound + winners.length;
+                metaPill.textContent = `✨ WINTER CAMP 2027 · ${winners.length} WINNERS · ROUNDS #${startRound}–#${endRound} ✨`;
+            }
+
+            prizeBanner.textContent = formatPrizeDisplay(prizeName, 'Winter Camp Prize');
+
+            if (winners.length === 1) {
+                const w = winners[0];
+                winnersArea.innerHTML = `
+                    <div class="space-y-3 py-2">
+                        <div class="font-display text-4xl sm:text-6xl lg:text-7xl font-bold leading-tight break-words drop-shadow-[0_6px_26px_rgba(251,191,36,0.35)]">
+                            <span>${escapeHtml(w.badge || '❄️')}</span> ${renderShimmerHtml(w.name)}
+                        </div>
+                        <p class="text-xs sm:text-sm font-bold text-sky-200/80 uppercase tracking-[0.16em]">
+                            Round #${w.round}${w.drawnAt ? ` • Drawn at ${escapeHtml(w.drawnAt)}` : ''}
+                        </p>
+                    </div>
+                `;
+            } else {
+                const colClass = getMultiGridColumnClass(winners.length, true);
+                const cardPadding = winners.length > 6 ? 'px-3.5 py-2.5' : 'px-4 py-3.5';
+                winnersArea.innerHTML = `
+                    <div class="grid ${colClass} gap-3 max-h-[42vh] overflow-y-auto px-1 py-1 text-left">
+                        ${winners.map((w, i) => `
+                            <div class="bg-gradient-to-r from-amber-400/20 via-sky-500/15 to-amber-400/15 border-2 border-amber-300/65 rounded-2xl ${cardPadding} flex items-center gap-3 shadow-lg animate-pop-in" style="animation-delay: ${i * 60}ms">
+                                <span class="w-8 h-8 rounded-full bg-gradient-to-br from-amber-300 to-orange-500 text-winter-night font-display font-extrabold text-sm flex items-center justify-center shrink-0 shadow">${i + 1}</span>
+                                <div class="min-w-0 flex-1">
+                                    <div class="font-display text-lg sm:text-xl font-bold text-white break-words leading-snug">
+                                        ${escapeHtml(w.badge || '❄️')} ${escapeHtml(w.name)}
+                                    </div>
+                                    <div class="text-[11px] font-semibold text-amber-200/80">Round #${w.round}</div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            if (!isReplay && appState.lastDrawBatchIds.length > 0) {
+                undoBtn.classList.remove('hidden');
+            } else {
+                undoBtn.classList.add('hidden');
+            }
+
+            nextBtn.textContent = isReplay ? '✓ Close Spotlight' : '🎰 Next Draw';
+            modal.classList.remove('hidden');
+        }
+
+        window.closeCelebrationModal = function() {
+            const modal = document.getElementById('celebrationModal');
+            if (modal) modal.classList.add('hidden');
+        };
+
         window.startWinterDraw = function() {
             if (appState.isSpinning) return;
 
@@ -1268,6 +1675,8 @@
                 showToast("No eligible campers left in the pool! Add names or reset winners.", "❄️");
                 return;
             }
+
+            closeCelebrationModal();
 
             const requestedCount = parseInt(document.getElementById('drawCountSelect').value, 10) || 1;
             const drawCount = Math.min(requestedCount, eligible.length);
@@ -1283,11 +1692,9 @@
             }
 
             appState.isSpinning = true;
-            const spinBtn = document.getElementById('spinBtn');
-            const spinBtnText = document.getElementById('spinBtnText');
-            spinBtn.disabled = true;
-            spinBtn.classList.add('opacity-60');
-            spinBtnText.textContent = 'SPINNING...';
+            syncSpinButtonState(true);
+            document.body.classList.remove('stage-winner-locked');
+            document.body.classList.add('stage-spinning');
 
             const viewport = document.getElementById('drumViewport');
             const centerBar = document.getElementById('drumCenterBar');
@@ -1370,28 +1777,26 @@
 
         async function finalizeWinterDraw(winnersArr, prizeName) {
             appState.isSpinning = false;
-            const spinBtn = document.getElementById('spinBtn');
-            const spinBtnText = document.getElementById('spinBtnText');
-            spinBtn.disabled = false;
-            spinBtn.classList.remove('opacity-60');
-            spinBtnText.textContent = 'SPIN THE DRUM!';
+            syncSpinButtonState(false);
 
             const viewport = document.getElementById('drumViewport');
             const centerBar = document.getElementById('drumCenterBar');
             viewport.classList.remove('drum-spinning');
             centerBar.classList.remove('drum-suspense');
             centerBar.classList.add('drum-locked');
+            document.body.classList.remove('stage-spinning');
+            document.body.classList.add('stage-winner-locked');
 
             const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             const baseRound = appState.winners.length;
             const newBatchIds = [];
+            const createdRecords = [];
 
             // Prepend winners so newest is always at top
             winnersArr.forEach((camper, idx) => {
                 const recordId = 'w_' + Date.now().toString(36) + '_' + idx + '_' + Math.random().toString(36).slice(2, 6);
                 const badge = WINTER_BADGES[(baseRound + idx) % WINTER_BADGES.length];
-                newBatchIds.push(recordId);
-                appState.winners.unshift({
+                const record = {
                     id: recordId,
                     camperId: camper.id,
                     name: camper.name,
@@ -1399,40 +1804,52 @@
                     round: baseRound + idx + 1,
                     drawnAt: timestamp,
                     badge
-                });
+                };
+                newBatchIds.push(recordId);
+                createdRecords.push(record);
+                appState.winners.unshift(record);
             });
 
             appState.lastDrawBatchIds = newBatchIds;
 
             // Update stage display
-            if (winnersArr.length === 1) {
-                const winBadge = WINTER_BADGES[baseRound % WINTER_BADGES.length];
+            if (createdRecords.length === 1) {
+                const winRecord = createdRecords[0];
                 document.getElementById('singleDrumView').classList.remove('hidden');
                 document.getElementById('multiWinnerView').classList.add('hidden');
                 document.getElementById('drumStatusLabel').textContent = `✨🎉 CONGRATULATIONS! WINNER FOR: ${prizeName.toUpperCase()} 🎉✨`;
-                document.getElementById('drumSlotTop').textContent = `${winBadge} ✨ Round #${baseRound + 1} ✨ ${winBadge}`;
-                document.getElementById('drumSlotCenter').textContent = `👑 ${winnersArr[0].name} 👑`;
-                document.getElementById('drumSlotBottom').textContent = `🎁 ${prizeName} 🎁`;
+                document.getElementById('drumSlotTop').textContent = `${winRecord.badge} ✨ Round #${winRecord.round} ✨ ${winRecord.badge}`;
+                document.getElementById('drumSlotCenter').textContent = `👑 ${winRecord.name} 👑`;
+                document.getElementById('drumSlotBottom').textContent = formatPrizeDisplay(prizeName);
                 document.getElementById('drumFooterMessage').textContent = `Saved automatically to the Winners Log!`;
             } else {
+                const grid = document.getElementById('multiWinnerGrid');
+                const colClass = getMultiGridColumnClass(createdRecords.length, false);
                 document.getElementById('singleDrumView').classList.add('hidden');
                 document.getElementById('multiWinnerView').classList.remove('hidden');
-                document.getElementById('drumStatusLabel').textContent = `✨🎉 ${winnersArr.length} WINNERS FOR: ${prizeName.toUpperCase()} 🎉✨`;
-                document.getElementById('multiWinnerGrid').innerHTML = winnersArr.map((w, i) => `
-                    <div class="bg-gradient-to-r from-amber-400/20 to-sky-400/20 border-2 border-amber-300/70 rounded-2xl px-4 py-3.5 flex items-center gap-3 text-left shadow-lg animate-pop-in">
-                        <span class="w-8 h-8 rounded-full bg-amber-400 text-winter-night font-display font-extrabold text-sm flex items-center justify-center shrink-0">${i + 1}</span>
-                        <span class="font-display text-lg sm:text-xl font-bold text-white break-words">${escapeHtml(w.name)}</span>
+                document.getElementById('drumStatusLabel').textContent = `✨🎉 ${createdRecords.length} WINNERS FOR: ${prizeName.toUpperCase()} 🎉✨`;
+                grid.className = `grid ${colClass} gap-3 max-w-4xl mx-auto max-h-[280px] sm:max-h-[320px] overflow-y-auto pr-1`;
+                grid.innerHTML = createdRecords.map((w, i) => `
+                    <div class="bg-gradient-to-r from-amber-400/20 via-sky-500/15 to-amber-400/15 border-2 border-amber-300/70 rounded-2xl px-4 py-3 flex items-center gap-3 text-left shadow-lg animate-pop-in" style="animation-delay: ${i * 60}ms">
+                        <span class="w-8 h-8 rounded-full bg-gradient-to-br from-amber-300 to-orange-500 text-winter-night font-display font-extrabold text-sm flex items-center justify-center shrink-0 shadow">${i + 1}</span>
+                        <span class="font-display text-lg sm:text-xl font-bold text-white break-words">${escapeHtml(w.badge)} ${escapeHtml(w.name)}</span>
                     </div>
                 `).join('');
-                document.getElementById('drumFooterMessage').textContent = `All ${winnersArr.length} winners saved automatically to the Winners Log!`;
+                document.getElementById('drumFooterMessage').textContent = `All ${createdRecords.length} winners saved automatically to the Winners Log!`;
             }
 
             document.getElementById('postDrawQuickBar').classList.remove('hidden');
 
             AudioEngine.playFanfare();
-            triggerWinterFireworks();
+            openCelebrationModal({
+                winners: createdRecords,
+                prizeName,
+                baseRound,
+                isReplay: false
+            });
+            triggerCelebrationFireworks();
             if (appState.spinMode === 'suspense') {
-                setTimeout(() => triggerWinterFireworks(), 500);
+                setTimeout(() => triggerWinterFireworks(), 700);
             }
             refreshAllViews();
             await saveStateToCloud();
@@ -1448,13 +1865,8 @@
                     const batchSet = new Set(appState.lastDrawBatchIds);
                     appState.winners = appState.winners.filter(w => !batchSet.has(w.id));
                     appState.lastDrawBatchIds = [];
-                    document.getElementById('postDrawQuickBar').classList.add('hidden');
-                    document.getElementById('drumCenterBar').classList.remove('drum-locked');
-                    document.getElementById('singleDrumView').classList.remove('hidden');
-                    document.getElementById('multiWinnerView').classList.add('hidden');
-                    document.getElementById('drumStatusLabel').textContent = '✨ Returned to Pool · Ready to Redraw ✨';
-                    document.getElementById('drumSlotCenter').textContent = '❄️ Tap Spin! ❄️';
-                    document.getElementById('drumFooterMessage').textContent = 'Previous draw undone and saved.';
+                    closeCelebrationModal();
+                    resetStageDrumToIdle('✨ Returned to Pool · Ready to Redraw ✨', 'Previous draw undone and saved.');
                     refreshAllViews();
                     await saveStateToCloud();
                     showToast("Returned to eligible pool!", "↩️");
@@ -1671,7 +2083,7 @@
                         <div class="min-w-0">
                             <p class="font-display text-lg font-bold text-white truncate">${escapeHtml(w.badge || '❄️')} ${escapeHtml(w.name)}</p>
                             <p class="text-xs font-semibold text-amber-300">
-                                🎁 ${escapeHtml(w.prize)} <span class="text-sky-300/60 ml-2">🕒 ${escapeHtml(w.drawnAt || '')}</span>
+                                ${escapeHtml(formatPrizeDisplay(w.prize))} <span class="text-sky-300/60 ml-2">🕒 ${escapeHtml(w.drawnAt || '')}</span>
                             </p>
                         </div>
                     </div>
@@ -1691,16 +2103,37 @@
             const target = appState.winners.find(w => w.id === winnerRecordId);
             if (!target) return;
             switchTab('stage');
+
+            const centerBar = document.getElementById('drumCenterBar');
+            centerBar.classList.remove('drum-suspense');
+            centerBar.classList.add('drum-locked');
+            document.body.classList.remove('stage-spinning');
+            document.body.classList.add('stage-winner-locked');
+
             document.getElementById('singleDrumView').classList.remove('hidden');
             document.getElementById('multiWinnerView').classList.add('hidden');
-            document.getElementById('drumCenterBar').classList.add('drum-locked');
+
+            const quickBar = document.getElementById('postDrawQuickBar');
+            if (appState.lastDrawBatchIds.includes(target.id)) {
+                quickBar.classList.remove('hidden');
+            } else {
+                quickBar.classList.add('hidden');
+            }
+
             document.getElementById('drumStatusLabel').textContent = `✨🎉 SPOTLIGHT REPLAY · ROUND #${target.round} 🎉✨`;
             document.getElementById('drumSlotTop').textContent = `${target.badge || '❄️'} ✨ ${target.drawnAt || ''} ✨ ${target.badge || '❄️'}`;
             document.getElementById('drumSlotCenter').textContent = `👑 ${target.name} 👑`;
-            document.getElementById('drumSlotBottom').textContent = `🎁 ${target.prize} 🎁`;
+            document.getElementById('drumSlotBottom').textContent = formatPrizeDisplay(target.prize);
             document.getElementById('drumFooterMessage').textContent = `Replaying winner spotlight!`;
+
             AudioEngine.playFanfare();
-            triggerWinterFireworks();
+            openCelebrationModal({
+                winners: [target],
+                prizeName: target.prize || 'Winter Camp Prize',
+                baseRound: Math.max(0, (target.round || 1) - 1),
+                isReplay: true
+            });
+            triggerCelebrationFireworks();
         };
 
         window.returnSingleWinnerToPool = function(winnerRecordId) {
@@ -1711,6 +2144,10 @@
                 `Remove "${target.name}" from the Winners Log so they become eligible to be drawn again?`,
                 async () => {
                     appState.winners = appState.winners.filter(w => w.id !== winnerRecordId);
+                    appState.lastDrawBatchIds = appState.lastDrawBatchIds.filter(id => id !== winnerRecordId);
+                    if (appState.lastDrawBatchIds.length === 0) {
+                        document.getElementById('postDrawQuickBar').classList.add('hidden');
+                    }
                     refreshAllViews();
                     await saveStateToCloud();
                     showToast(`${target.name} returned to the eligible pool.`, "↩️");
@@ -1729,9 +2166,8 @@
                 async () => {
                     appState.winners = [];
                     appState.lastDrawBatchIds = [];
-                    document.getElementById('postDrawQuickBar').classList.add('hidden');
-                    document.getElementById('drumCenterBar').classList.remove('drum-locked');
-                    document.getElementById('drumSlotCenter').textContent = '❄️ Press Spin! ❄️';
+                    closeCelebrationModal();
+                    resetStageDrumToIdle('✨ Ready to Spin ✨', 'Tap the big golden button below to pick a winner!');
                     refreshAllViews();
                     await saveStateToCloud();
                     showToast("All winners reset! Everyone is eligible again.", "↺");
@@ -1790,27 +2226,46 @@
         // =========================================================================
         function initSnowflakes() {
             const container = document.getElementById('snowLayer');
-            const flakes = ['❄️', '❅', '•', '✦'];
+            if (!container) return;
+            const layers = [
+                { count: 12, icons: ['•', '✦'], minSize: 6, maxSize: 9, opacity: 0.25, minDur: 15, maxDur: 22 },
+                { count: 14, icons: ['❅', '•'], minSize: 11, maxSize: 16, opacity: 0.45, minDur: 10, maxDur: 15 },
+                { count: 8, icons: ['❄️', '❅'], minSize: 18, maxSize: 24, opacity: 0.68, minDur: 8, maxDur: 12 }
+            ];
             let html = '';
-            for (let i = 0; i < 22; i++) {
-                const left = (i * 4.7 + Math.random() * 4) % 100;
-                const duration = 9 + Math.random() * 11;
-                const delay = -Math.random() * 15;
-                const size = 10 + Math.random() * 14;
-                const icon = flakes[i % flakes.length];
-                html += `<div class="snowflake" style="left:${left}%; font-size:${size}px; animation-duration:${duration}s; animation-delay:${delay}s;">${icon}</div>`;
-            }
+            layers.forEach((layer) => {
+                for (let i = 0; i < layer.count; i++) {
+                    const left = ((i * (100 / layer.count)) + Math.random() * 5) % 100;
+                    const duration = layer.minDur + Math.random() * (layer.maxDur - layer.minDur);
+                    const delay = -Math.random() * layer.maxDur;
+                    const size = layer.minSize + Math.random() * (layer.maxSize - layer.minSize);
+                    const icon = layer.icons[i % layer.icons.length];
+                    html += `<div class="snowflake" style="left:${left.toFixed(2)}%; font-size:${size.toFixed(1)}px; --flake-opacity:${layer.opacity}; animation-duration:${duration.toFixed(1)}s; animation-delay:${delay.toFixed(1)}s;">${icon}</div>`;
+                }
+            });
             container.innerHTML = html;
         }
 
         window.triggerWinterFireworks = function() {
             if (typeof confetti !== 'function') return;
             const colors = ['#7DD3FC', '#38BDF8', '#FDE68A', '#FBBF24', '#FFFFFF'];
-            confetti({ particleCount: 75, angle: 60, spread: 68, origin: { x: 0.1, y: 0.65 }, colors });
-            confetti({ particleCount: 75, angle: 120, spread: 68, origin: { x: 0.9, y: 0.65 }, colors });
+            confetti({ particleCount: 75, angle: 60, spread: 68, origin: { x: 0.1, y: 0.65 }, colors, zIndex: 9999 });
+            confetti({ particleCount: 75, angle: 120, spread: 68, origin: { x: 0.9, y: 0.65 }, colors, zIndex: 9999 });
             setTimeout(() => {
-                confetti({ particleCount: 95, spread: 100, origin: { x: 0.5, y: 0.55 }, colors });
+                confetti({ particleCount: 95, spread: 100, origin: { x: 0.5, y: 0.55 }, colors, zIndex: 9999 });
             }, 220);
+        };
+
+        window.triggerCelebrationFireworks = function() {
+            if (typeof confetti !== 'function') return;
+            const colors = ['#FDE68A', '#FBBF24', '#7DD3FC', '#38BDF8', '#FFFFFF'];
+            confetti({ particleCount: 85, angle: 60, spread: 72, origin: { x: 0.12, y: 0.68 }, colors, zIndex: 9999 });
+            setTimeout(() => {
+                confetti({ particleCount: 85, angle: 120, spread: 72, origin: { x: 0.88, y: 0.68 }, colors, zIndex: 9999 });
+            }, 240);
+            setTimeout(() => {
+                confetti({ particleCount: 120, spread: 115, origin: { x: 0.5, y: 0.52 }, colors, zIndex: 9999 });
+            }, 550);
         };
 
         window.triggerSnowstormBurst = function() {
@@ -1822,7 +2277,8 @@
                 gravity: 0.45,
                 ticks: 240,
                 origin: { x: 0.5, y: 0.05 },
-                colors: ['#FFFFFF', '#E0F2FE', '#BAE6FD', '#7DD3FC']
+                colors: ['#FFFFFF', '#E0F2FE', '#BAE6FD', '#7DD3FC'],
+                zIndex: 9999
             });
             AudioEngine.playTick(4);
         };
@@ -1830,6 +2286,37 @@
         window.hypeDrumroll = function() {
             AudioEngine.playDrumroll(1250);
             showToast("🥁 Drumroll! Get ready campers!", "🥁");
+        };
+
+        function applyProjectorMode(enabled, silent = false) {
+            appState.projectorMode = Boolean(enabled);
+            if (appState.projectorMode) {
+                switchTab('stage');
+                document.body.classList.add('projector-mode');
+                document.getElementById('projectorPill')?.classList.remove('hidden');
+            } else {
+                document.body.classList.remove('projector-mode');
+                document.getElementById('projectorPill')?.classList.add('hidden');
+            }
+            const btn = document.getElementById('projectorModeBtn');
+            if (btn) {
+                btn.classList.toggle('bg-amber-400', appState.projectorMode);
+                btn.classList.toggle('text-winter-night', appState.projectorMode);
+            }
+            updateStagePills();
+            if (!silent) {
+                writeLocalPref(PREF_KEYS.projectorMode, appState.projectorMode);
+                AudioEngine.playClick();
+                showToast(
+                    appState.projectorMode ? 'Projector Mode ON (Press P to exit)' : 'Projector Mode OFF',
+                    '📽️'
+                );
+            }
+        }
+
+        window.toggleProjectorMode = function(forceValue) {
+            const nextVal = typeof forceValue === 'boolean' ? forceValue : !appState.projectorMode;
+            applyProjectorMode(nextVal, false);
         };
 
         window.toggleFullscreen = function() {
@@ -1844,9 +2331,18 @@
             }
         };
 
+        function applySoundUI() {
+            const iconText = appState.soundEnabled ? '🔊' : '🔇';
+            const headerIcon = document.getElementById('soundIcon');
+            const pillIcon = document.getElementById('pillSoundIcon');
+            if (headerIcon) headerIcon.textContent = iconText;
+            if (pillIcon) pillIcon.textContent = iconText;
+        }
+
         window.toggleSound = function() {
             appState.soundEnabled = !appState.soundEnabled;
-            document.getElementById('soundIcon').textContent = appState.soundEnabled ? '🔊' : '🔇';
+            applySoundUI();
+            writeLocalPref(PREF_KEYS.soundEnabled, appState.soundEnabled);
             if (appState.soundEnabled) AudioEngine.playClick();
         };
 
