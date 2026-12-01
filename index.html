@@ -1,0 +1,1881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Winter Camp Lucky Draw ❄️</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Fredoka', 'cursive', 'sans-serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        winter: {
+                            night: '#091124',
+                            deep: '#0F1C3A',
+                            slate: '#1A2B52',
+                            ice: '#E0F2FE',
+                            frost: '#7DD3FC',
+                            aurora: '#38BDF8',
+                            gold: '#FBBF24',
+                            amber: '#F59E0B',
+                        }
+                    },
+                    animation: {
+                        'pop-in': 'popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards',
+                        'marquee-blink': 'marqueeBlink 1.1s ease-in-out infinite alternate',
+                        'float-slow': 'floatSlow 7s ease-in-out infinite',
+                        'winner-pulse': 'winnerPulse 1.8s ease-in-out infinite',
+                        'aurora-wave': 'auroraWave 12s ease-in-out infinite alternate',
+                    },
+                    keyframes: {
+                        popIn: {
+                            '0%': { opacity: '0', transform: 'scale(0.88) translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'scale(1) translateY(0)' },
+                        },
+                        marqueeBlink: {
+                            '0%': { opacity: '0.3', transform: 'scale(0.85)' },
+                            '100%': { opacity: '1', transform: 'scale(1.15)' },
+                        },
+                        floatSlow: {
+                            '0%, 100%': { transform: 'translateY(0px) rotate(0deg)' },
+                            '50%': { transform: 'translateY(-12px) rotate(6deg)' },
+                        },
+                        winnerPulse: {
+                            '0%, 100%': { boxShadow: '0 0 25px rgba(251, 191, 36, 0.45), inset 0 0 20px rgba(251, 191, 36, 0.15)' },
+                            '50%': { boxShadow: '0 0 48px rgba(251, 191, 36, 0.85), inset 0 0 32px rgba(251, 191, 36, 0.35)' },
+                        },
+                        auroraWave: {
+                            '0%': { transform: 'translateX(-8%) scaleY(1) skewX(-6deg)', opacity: '0.45' },
+                            '50%': { transform: 'translateX(6%) scaleY(1.15) skewX(6deg)', opacity: '0.75' },
+                            '100%': { transform: 'translateX(-4%) scaleY(1.05) skewX(-3deg)', opacity: '0.55' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #091124;
+            background-image:
+                radial-gradient(at 15% 10%, rgba(56, 189, 248, 0.24) 0px, transparent 48%),
+                radial-gradient(at 85% 15%, rgba(16, 185, 129, 0.14) 0px, transparent 48%),
+                radial-gradient(at 50% 95%, rgba(251, 191, 36, 0.12) 0px, transparent 52%);
+            color: #F8FAFC;
+            min-height: 100dvh;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Animated Aurora Borealis Glow */
+        .aurora-ribbon {
+            position: fixed;
+            top: -12%;
+            left: -15%;
+            width: 130%;
+            height: 42vh;
+            background: linear-gradient(90deg, transparent 5%, rgba(56, 189, 248, 0.22) 25%, rgba(52, 211, 153, 0.22) 50%, rgba(167, 139, 250, 0.2) 75%, transparent 95%);
+            filter: blur(55px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0F1C3A; border-radius: 999px; }
+        ::-webkit-scrollbar-thumb { background: #38BDF8; border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #7DD3FC; }
+
+        /* Shimmering Frost & Gold Title */
+        .frost-gold-shimmer {
+            background: linear-gradient(90deg, #E0F2FE 0%, #7DD3FC 25%, #FDE68A 50%, #FBBF24 75%, #E0F2FE 100%);
+            background-size: 220% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmerFlow 4s linear infinite;
+        }
+        @keyframes shimmerFlow {
+            to { background-position: 220% center; }
+        }
+
+        /* Winter Slot-Drum Viewport */
+        .drum-viewport {
+            background: linear-gradient(180deg, rgba(9, 17, 36, 0.96) 0%, rgba(20, 38, 76, 0.9) 50%, rgba(9, 17, 36, 0.96) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        .drum-slot-side {
+            opacity: 0.35;
+            transform: scale(0.86);
+            filter: blur(0.6px);
+            transition: all 0.08s ease;
+        }
+        .drum-slot-center {
+            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.15s ease;
+        }
+        .drum-spinning .drum-slot-center {
+            filter: drop-shadow(0 0 14px rgba(125, 211, 252, 0.6));
+        }
+        .drum-locked {
+            border-color: #FBBF24 !important;
+            animation: winnerPulse 1.8s ease-in-out infinite;
+        }
+        .drum-suspense {
+            border-color: #34D399 !important;
+            box-shadow: 0 0 38px rgba(52, 211, 153, 0.4), inset 0 0 26px rgba(56, 189, 248, 0.2);
+        }
+
+        /* Subtle Falling Snowflakes */
+        .snowflake {
+            position: fixed;
+            top: -10vh;
+            color: rgba(224, 242, 254, 0.45);
+            pointer-events: none;
+            user-select: none;
+            z-index: 0;
+            animation: snowfall linear infinite;
+        }
+        @keyframes snowfall {
+            0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.7; }
+            90% { opacity: 0.6; }
+            100% { transform: translateY(115vh) translateX(35px) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-sky-400/30 selection:text-white">
+
+    <!-- Animated Aurora Borealis Layer -->
+    <div class="aurora-ribbon animate-aurora-wave" aria-hidden="true"></div>
+
+    <!-- Decorative Snowflakes Container (Populated lightly via JS) -->
+    <div id="snowLayer" class="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true"></div>
+
+    <!-- ========================================================================= -->
+    <!-- TOP NAVIGATION HEADER (COMPACT FOR IPAD)                                  -->
+    <!-- ========================================================================= -->
+    <header class="relative z-20 bg-winter-night/85 backdrop-blur-md border-b border-sky-400/20 sticky top-0 shadow-lg">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <!-- Brand -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-sky-400 via-blue-600 to-indigo-700 flex items-center justify-center text-xl shadow-lg shadow-sky-500/25 border border-sky-300/40 shrink-0">
+                    ❄️
+                </div>
+                <div>
+                    <h1 class="font-display text-lg sm:text-xl font-bold tracking-tight text-white leading-none">
+                        Winter Camp Lucky Draw
+                    </h1>
+                    <p class="text-[11px] text-sky-200/75 font-medium mt-0.5 hidden sm:block">
+                        Room: <strong id="eventCodeLabel" class="font-mono text-amber-300">WINTER-CAMP</strong>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Main Navigation Tabs (Draw, Roster, Winners, Settings) -->
+            <nav class="flex items-center gap-1 bg-white/5 p-1 rounded-2xl border border-sky-300/20">
+                <button onclick="switchTab('stage')" id="tab-stage" class="touch-manipulation px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-md">
+                    <span>🎰</span> <span>Draw</span>
+                </button>
+                <button onclick="switchTab('roster')" id="tab-roster" class="touch-manipulation px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 text-sky-100/80 hover:bg-white/10">
+                    <span>📋</span> <span>Roster (<span id="navRosterCount">0</span>)</span>
+                </button>
+                <button onclick="switchTab('winners')" id="tab-winners" class="touch-manipulation px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 text-amber-200/90 hover:bg-white/10">
+                    <span>🏆</span> <span>Winners (<span id="navWinnersCount">0</span>)</span>
+                </button>
+                <button onclick="switchTab('settings')" id="tab-settings" class="touch-manipulation px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 text-sky-100/80 hover:bg-white/10">
+                    <span>⚙️</span> <span>Settings</span>
+                </button>
+            </nav>
+
+            <!-- Right Controls -->
+            <div class="flex items-center gap-2">
+                <!-- Cloud Save Status -->
+                <div id="cloudStatusPill" class="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-xs font-bold text-emerald-300">
+                    <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span id="cloudStatusText">Connecting...</span>
+                </div>
+
+                <!-- Fullscreen Projector Toggle -->
+                <button onclick="toggleFullscreen()" id="fullscreenBtn" title="Toggle Fullscreen Mode" class="touch-manipulation hidden sm:flex items-center gap-1 px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sky-100 border border-sky-300/25 text-xs font-bold transition-colors">
+                    <span>🖥️</span>
+                </button>
+
+                <!-- Sound Toggle -->
+                <button onclick="toggleSound()" id="soundToggleBtn" title="Toggle Sound Effects" class="touch-manipulation p-2 rounded-xl bg-white/10 hover:bg-white/20 text-sky-100 border border-sky-300/25 transition-colors" aria-label="Toggle Sound">
+                    <span id="soundIcon">🔊</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========================================================================= -->
+    <!-- MAIN CONTENT                                                              -->
+    <!-- ========================================================================= -->
+    <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-4">
+
+        <!-- Loading Screen -->
+        <div id="loadingOverlay" class="flex flex-col items-center justify-center py-28 text-center space-y-4">
+            <div class="w-16 h-16 rounded-3xl bg-gradient-to-br from-sky-400 to-indigo-600 flex items-center justify-center text-3xl shadow-xl animate-bounce">
+                ❄️
+            </div>
+            <h2 class="font-display text-2xl font-bold text-white">Warming Up the Winter Stage...</h2>
+            <p class="text-sm text-sky-200/75 font-medium">Loading saved camper roster & past winners</p>
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 1: PURE DRAWING STAGE (FITS SINGLE IPAD SCREEN, ZERO CLUTTER)     -->
+        <!-- ===================================================================== -->
+        <section id="view-stage" class="hidden min-h-[calc(100dvh-96px)] flex flex-col justify-center max-w-4xl mx-auto space-y-4 animate-pop-in">
+            <!-- Empty Roster Helper Banner (Only shown when roster is empty) -->
+            <div id="emptyRosterNotice" class="hidden bg-gradient-to-r from-sky-500/20 via-indigo-500/20 to-amber-500/20 border-2 border-dashed border-sky-300/50 rounded-3xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 animate-pop-in">
+                <div class="flex items-center gap-3 text-center sm:text-left">
+                    <span class="text-2xl shrink-0">📋</span>
+                    <div>
+                        <h3 class="font-display text-base sm:text-lg font-bold text-white">Your Winter Camp Roster is Empty!</h3>
+                        <p class="text-xs text-sky-100/80 font-medium">Add your camper names in the Roster tab to start drawing.</p>
+                    </div>
+                </div>
+                <button onclick="switchTab('roster')" class="touch-manipulation px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-winter-night font-display font-extrabold text-sm shadow-lg shrink-0 transition-all">
+                    + Add Campers →
+                </button>
+            </div>
+
+            <!-- PURE WINTER SLOT-DRUM CARD (DESIGNED TO FIT IPAD LANDSCAPE & PORTRAIT) -->
+            <div class="bg-gradient-to-b from-winter-slate/90 via-winter-deep/95 to-winter-night rounded-[2rem] p-5 sm:p-7 shadow-2xl border-2 border-sky-400/35 space-y-5 relative overflow-hidden">
+                <!-- Glowing Marquee Lights -->
+                <div class="flex justify-between items-center px-2 select-none" aria-hidden="true">
+                    <span class="w-2.5 h-2.5 rounded-full bg-sky-300 shadow-[0_0_12px_#7DD3FC] animate-marquee-blink" style="animation-delay: 0s;"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-300 shadow-[0_0_12px_#FDE68A] animate-marquee-blink" style="animation-delay: 0.2s;"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-sky-200 shadow-[0_0_12px_#BAE6FD] animate-marquee-blink" style="animation-delay: 0.4s;"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_12px_#FBBF24] animate-marquee-blink" style="animation-delay: 0.6s;"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-sky-300 shadow-[0_0_12px_#7DD3FC] animate-marquee-blink" style="animation-delay: 0.8s;"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-300 shadow-[0_0_12px_#FDE68A] animate-marquee-blink" style="animation-delay: 1.0s;"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-sky-200 shadow-[0_0_12px_#BAE6FD] animate-marquee-blink" style="animation-delay: 0.3s;"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_12px_#FBBF24] animate-marquee-blink" style="animation-delay: 0.7s;"></span>
+                </div>
+
+                <!-- Compact Prize & Pool Status Header -->
+                <div class="text-center space-y-2">
+                    <h2 id="stagePrizeHeading" class="font-display text-3xl sm:text-4xl font-bold frost-gold-shimmer leading-tight">
+                        ❄️ Winter Camp Lucky Draw ❄️
+                    </h2>
+                    <div class="flex flex-wrap items-center justify-center gap-2 text-xs font-bold">
+                        <span id="stageDrawCountPill" class="px-3 py-1 rounded-full bg-sky-400/15 border border-sky-300/30 text-sky-200">
+                            🎟️ Drawing 1 Winner
+                        </span>
+                        <span id="stagePoolPill" class="px-3 py-1 rounded-full bg-emerald-400/15 border border-emerald-300/30 text-emerald-200">
+                            🏕️ 0 Eligible
+                        </span>
+                        <span id="stageModePill" class="px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/30 text-amber-200">
+                            ⚡ Normal Spin
+                        </span>
+                    </div>
+                </div>
+
+                <!-- THE WINTER SLOT-DRUM VIEWPORT -->
+                <div id="drumViewport" class="drum-viewport rounded-3xl border-2 border-sky-400/40 px-4 py-7 sm:py-9 text-center space-y-3.5 shadow-inner">
+                    <!-- Status Pill -->
+                    <div id="drumStatusLabel" class="text-xs sm:text-sm font-extrabold uppercase tracking-[0.2em] text-sky-300">
+                        ✨ Ready to Spin ✨
+                    </div>
+
+                    <!-- Single-Winner 3-Slot Vertical Roller -->
+                    <div id="singleDrumView" class="space-y-3 py-1 select-none">
+                        <!-- Above Name (Faded) -->
+                        <div id="drumSlotTop" class="drum-slot-side font-display text-xl sm:text-2xl font-semibold text-sky-200 truncate px-4 min-h-[2rem]">
+                            ❄️ • • • ❄️
+                        </div>
+
+                        <!-- Center Active Spotlight Bar -->
+                        <div id="drumCenterBar" class="mx-auto max-w-2xl rounded-2xl bg-gradient-to-r from-sky-500/20 via-amber-400/20 to-sky-500/20 border-2 border-sky-300/50 py-5 sm:py-6 px-4 sm:px-8 transition-all">
+                            <div id="drumSlotCenter" class="drum-slot-center font-display text-3xl sm:text-5xl md:text-6xl font-bold text-white tracking-tight break-words leading-tight">
+                                ❄️ Tap Spin! ❄️
+                            </div>
+                        </div>
+
+                        <!-- Below Name (Faded) -->
+                        <div id="drumSlotBottom" class="drum-slot-side font-display text-xl sm:text-2xl font-semibold text-sky-200 truncate px-4 min-h-[2rem]">
+                            ❄️ • • • ❄️
+                        </div>
+                    </div>
+
+                    <!-- Multi-Winner Showcase Grid (Scrolls cleanly inside drum if drawing 10) -->
+                    <div id="multiWinnerView" class="hidden py-1">
+                        <div id="multiWinnerGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-w-2xl mx-auto max-h-[240px] overflow-y-auto pr-1">
+                            <!-- Populated after multi-draw finishes -->
+                        </div>
+                    </div>
+
+                    <!-- Post-Win Subtitle -->
+                    <div id="drumFooterMessage" class="text-xs sm:text-sm text-sky-100/75 font-medium min-h-[1.25rem]">
+                        Tap the big golden button below to pick a winner!
+                    </div>
+                </div>
+
+                <!-- BIG IPAD-FRIENDLY SPIN BUTTON & COMPACT POST-DRAW ACTIONS -->
+                <div class="flex flex-col items-center gap-3 pt-1">
+                    <button onclick="startWinterDraw()" id="spinBtn" class="touch-manipulation w-full sm:w-auto sm:min-w-[320px] px-10 py-4 sm:py-5 rounded-2xl bg-gradient-to-r from-amber-300 via-amber-400 to-orange-500 hover:from-amber-200 hover:to-orange-400 active:scale-95 text-winter-night font-display text-2xl sm:text-3xl font-extrabold shadow-[0_0_36px_rgba(251,191,36,0.5)] transition-all flex items-center justify-center gap-3">
+                        <span>🎰</span>
+                        <span id="spinBtnText">SPIN THE DRUM!</span>
+                    </button>
+
+                    <!-- Quick Absent / Fireworks Bar (Appears right after a spin) -->
+                    <div id="postDrawQuickBar" class="hidden flex flex-wrap items-center justify-center gap-2.5 animate-pop-in">
+                        <button onclick="undoLastDrawBatch()" class="touch-manipulation px-4 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 border border-rose-400/40 text-xs font-bold transition-colors flex items-center gap-1.5" title="Return the winner(s) just drawn back into the eligible pool">
+                            <span>↩️</span> <span>Absent / Undo Last Draw</span>
+                        </button>
+                        <button onclick="triggerWinterFireworks()" class="touch-manipulation px-4 py-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/35 text-amber-200 border border-amber-300/40 text-xs font-bold transition-colors flex items-center gap-1.5">
+                            <span>🎆</span> <span>Extra Fireworks</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 2: ROSTER MANAGER (BUILT FOR 300+ NAMES)                          -->
+        <!-- ===================================================================== -->
+        <section id="view-roster" class="hidden max-w-5xl mx-auto space-y-6 animate-pop-in">
+            <div class="bg-winter-deep/90 backdrop-blur-md rounded-3xl p-6 sm:p-8 shadow-2xl border border-sky-400/30 space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-4 border-b border-sky-400/20 pb-5">
+                    <div>
+                        <span class="px-3 py-1 rounded-full bg-sky-400/15 text-sky-300 text-xs font-extrabold uppercase tracking-wider">
+                            300+ Names Ready
+                        </span>
+                        <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1.5">
+                            Winter Camp Roster Manager
+                        </h2>
+                        <p class="text-xs sm:text-sm text-sky-200/75 mt-1">
+                            Paste your full camper list from Excel/Google Sheets or upload a `.txt` / `.csv` file. Everything saves automatically.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="loadSample300()" class="px-4 py-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 border border-sky-400/35 text-xs font-bold transition-colors">
+                            ❄️ Load 300 Sample Names
+                        </button>
+                        <button onclick="confirmClearRoster()" class="px-4 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 border border-rose-400/30 text-xs font-bold transition-colors">
+                            🗑️ Clear Roster
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Import Controls: Single Add + Bulk Paste + File Upload -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <!-- Bulk Paste & File Import -->
+                    <div class="lg:col-span-7 bg-black/25 p-5 rounded-2xl border border-sky-400/20 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <label for="bulkNamesInput" class="text-sm font-bold text-sky-200">
+                                📋 Bulk Paste Names (one per line or comma-separated)
+                            </label>
+                            <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-amber-300 text-xs font-bold border border-amber-300/30 transition-colors">
+                                📂 Upload .TXT / .CSV
+                                <input type="file" id="rosterFileInput" accept=".txt,.csv" onchange="handleFileUpload(event)" class="hidden">
+                            </label>
+                        </div>
+                        <textarea id="bulkNamesInput" rows="5" placeholder="Paste 300+ names right here from Excel or Google Sheets...&#10;Alex Chen&#10;Chloe Lin&#10;Ethan Wu&#10;Hannah Wang"
+                            class="w-full p-3.5 rounded-xl bg-winter-night border border-sky-400/30 text-white placeholder-sky-200/35 text-sm font-medium focus:outline-none focus:border-amber-400"></textarea>
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <label class="flex items-center gap-2 text-xs font-semibold text-sky-200/80 cursor-pointer">
+                                <input type="checkbox" id="dedupeCheckbox" checked class="w-4 h-4 rounded accent-sky-400">
+                                <span>Skip exact duplicate names</span>
+                            </label>
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="importBulkNames('append')" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition-colors">
+                                    + Append to List
+                                </button>
+                                <button onclick="importBulkNames('replace')" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-winter-night text-xs font-extrabold transition-colors">
+                                    Replace Entire List
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Add Single Camper + Quick Summary -->
+                    <div class="lg:col-span-5 flex flex-col justify-between gap-4 bg-black/25 p-5 rounded-2xl border border-sky-400/20">
+                        <div class="space-y-2.5">
+                            <label for="singleNameInput" class="block text-sm font-bold text-sky-200">
+                                ➕ Add a Single Camper
+                            </label>
+                            <div class="flex gap-2">
+                                <input type="text" id="singleNameInput" placeholder="Enter camper name or ID..."
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-winter-night border border-sky-400/30 text-white placeholder-sky-200/35 text-sm font-semibold focus:outline-none focus:border-amber-400"
+                                    onkeydown="if(event.key === 'Enter') addSingleCamper()">
+                                <button onclick="addSingleCamper()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-winter-night font-extrabold text-sm shrink-0 transition-colors">
+                                    Add
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="bg-sky-500/10 border border-sky-400/25 rounded-xl p-4 space-y-1.5 text-xs text-sky-100/85">
+                            <p class="font-bold text-amber-300">💡 Tip for Large Lists (300+)</p>
+                            <p>You can copy an entire column straight from Excel or Google Sheets (like <code class="bg-black/40 px-1.5 py-0.5 rounded">Name - Group</code> or <code class="bg-black/40 px-1.5 py-0.5 rounded">#001 Alex</code>) and paste it directly into the box on the left!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Search & Filter Roster List -->
+                <div class="space-y-4 pt-2 border-t border-sky-400/20">
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                        <div class="relative flex-1 max-w-md">
+                            <input type="text" id="rosterSearchInput" oninput="resetRosterLimitAndRender()" placeholder="🔍 Search 300+ names..."
+                                class="w-full pl-4 pr-9 py-2.5 rounded-xl bg-winter-night border border-sky-400/30 text-white placeholder-sky-200/40 text-sm font-semibold focus:outline-none focus:border-amber-400">
+                            <button onclick="document.getElementById('rosterSearchInput').value=''; resetRosterLimitAndRender();" class="absolute right-3 top-2.5 text-sky-300/60 hover:text-white text-sm font-bold">✕</button>
+                        </div>
+
+                        <div class="flex items-center gap-1.5 bg-black/30 p-1 rounded-xl border border-sky-400/20">
+                            <button onclick="setRosterFilter('all')" id="filter-all" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500 text-white">All</button>
+                            <button onclick="setRosterFilter('eligible')" id="filter-eligible" class="px-3 py-1.5 rounded-lg text-xs font-bold text-sky-200 hover:bg-white/10">Eligible</button>
+                            <button onclick="setRosterFilter('drawn')" id="filter-drawn" class="px-3 py-1.5 rounded-lg text-xs font-bold text-amber-200 hover:bg-white/10">Drawn</button>
+                        </div>
+                    </div>
+
+                    <div id="rosterShowingNote" class="text-xs font-bold text-sky-300/80">Showing 0 names</div>
+
+                    <!-- Paginated Grid for Fast 300+ Performance -->
+                    <div id="rosterListGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 max-h-[420px] overflow-y-auto pr-1">
+                        <!-- Rendered via JS -->
+                    </div>
+
+                    <div id="rosterLoadMoreWrap" class="hidden text-center pt-2">
+                        <button onclick="loadMoreRosterItems()" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-sky-200 border border-sky-400/30 text-xs font-bold transition-colors">
+                            Show More Names ↓
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 3: SAVED WINNERS LOG & EXPORT                                     -->
+        <!-- ===================================================================== -->
+        <section id="view-winners" class="hidden max-w-5xl mx-auto space-y-6 animate-pop-in">
+            <div class="bg-winter-deep/90 backdrop-blur-md rounded-3xl p-6 sm:p-8 shadow-2xl border border-amber-400/30 space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-4 border-b border-sky-400/20 pb-5">
+                    <div>
+                        <span class="px-3 py-1 rounded-full bg-amber-400/15 text-amber-300 text-xs font-extrabold uppercase tracking-wider">
+                            ☁️ Cloud-Saved Record
+                        </span>
+                        <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1.5">
+                            Winter Camp Winners Log
+                        </h2>
+                        <p class="text-xs sm:text-sm text-sky-200/75 mt-1">
+                            Complete saved history of everyone who won, what prize they won, and when they were drawn.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="copyWinnersList()" class="px-4 py-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 text-sky-100 border border-sky-400/35 text-xs font-bold transition-colors flex items-center gap-1.5">
+                            <span>📋</span> <span>Copy List</span>
+                        </button>
+                        <button onclick="downloadWinnersCSV()" class="px-4 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 border border-emerald-400/35 text-xs font-bold transition-colors flex items-center gap-1.5">
+                            <span>📥</span> <span>Download CSV</span>
+                        </button>
+                        <button onclick="confirmResetWinnersOnly()" class="px-4 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 text-rose-200 border border-rose-400/30 text-xs font-bold transition-colors flex items-center gap-1.5">
+                            <span>↺</span> <span>Reset All Winners</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Search Winners -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                    <div class="relative flex-1 max-w-md">
+                        <input type="text" id="winnersSearchInput" oninput="renderWinnersLog()" placeholder="🔍 Search winner or prize..."
+                            class="w-full pl-4 pr-9 py-2.5 rounded-xl bg-winter-night border border-sky-400/30 text-white placeholder-sky-200/40 text-sm font-semibold focus:outline-none focus:border-amber-400">
+                        <button onclick="document.getElementById('winnersSearchInput').value=''; renderWinnersLog();" class="absolute right-3 top-2.5 text-sky-300/60 hover:text-white text-sm font-bold">✕</button>
+                    </div>
+                    <div id="winnersTotalLabel" class="text-xs font-extrabold uppercase tracking-wider text-amber-300">
+                        0 Total Winners
+                    </div>
+                </div>
+
+                <!-- Winners History List -->
+                <div id="fullWinnersLogList" class="space-y-2.5 max-h-[520px] overflow-y-auto pr-1">
+                    <!-- Rendered via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 4: DEDICATED DRAW SETTINGS & MC CONTROLS                          -->
+        <!-- ===================================================================== -->
+        <section id="view-settings" class="hidden max-w-4xl mx-auto space-y-6 animate-pop-in">
+            <div class="bg-winter-deep/90 backdrop-blur-md rounded-3xl p-6 sm:p-8 shadow-2xl border border-sky-400/30 space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-4 border-b border-sky-400/20 pb-5">
+                    <div>
+                        <span class="px-3 py-1 rounded-full bg-sky-400/15 text-sky-300 text-xs font-extrabold uppercase tracking-wider">
+                            ⚙️ Event Configuration
+                        </span>
+                        <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1.5">
+                            Lucky Draw Settings
+                        </h2>
+                        <p class="text-xs sm:text-sm text-sky-200/75 mt-1">
+                            Set your current prize, number of winners per spin, and spin style here—keeping the Draw Stage clean for iPad!
+                        </p>
+                    </div>
+                    <button onclick="switchTab('stage')" class="touch-manipulation px-5 py-3 rounded-xl bg-gradient-to-r from-amber-300 to-orange-500 text-winter-night font-display font-extrabold text-sm shadow-lg transition-all">
+                        🎰 Go to Draw Stage →
+                    </button>
+                </div>
+
+                <!-- Pool Stats & Progress -->
+                <div class="space-y-3">
+                    <div class="grid grid-cols-3 gap-3 sm:gap-4">
+                        <div class="bg-black/25 rounded-2xl p-4 border border-sky-400/20 flex items-center justify-between">
+                            <div>
+                                <p class="text-[11px] font-extrabold uppercase tracking-wider text-sky-300/80">Total Campers</p>
+                                <p id="statTotal" class="font-display text-2xl sm:text-3xl font-bold text-white mt-0.5">0</p>
+                            </div>
+                            <span class="text-2xl opacity-80">🏕️</span>
+                        </div>
+                        <div class="bg-black/25 rounded-2xl p-4 border border-emerald-400/25 flex items-center justify-between">
+                            <div>
+                                <p class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300/85">Remaining Pool</p>
+                                <p id="statEligible" class="font-display text-2xl sm:text-3xl font-bold text-emerald-300 mt-0.5">0</p>
+                            </div>
+                            <span class="text-2xl opacity-80">🎟️</span>
+                        </div>
+                        <div class="bg-black/25 rounded-2xl p-4 border border-amber-400/25 flex items-center justify-between">
+                            <div>
+                                <p class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300/85">Already Drawn</p>
+                                <p id="statDrawn" class="font-display text-2xl sm:text-3xl font-bold text-amber-300 mt-0.5">0</p>
+                            </div>
+                            <span class="text-2xl opacity-80">🏆</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs font-bold text-sky-200/75 mb-1">
+                            <span>Pool Drawn Progress</span>
+                            <span id="poolProgressText">0% Drawn</span>
+                        </div>
+                        <div class="w-full h-2.5 rounded-full bg-black/40 border border-sky-400/20 overflow-hidden">
+                            <div id="poolProgressBar" class="h-full bg-gradient-to-r from-sky-400 via-emerald-400 to-amber-400 transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Prize Title & Quick Presets -->
+                <div class="bg-black/25 p-5 rounded-2xl border border-sky-400/20 space-y-3.5">
+                    <label for="prizeInput" class="block text-xs font-extrabold uppercase tracking-wider text-amber-300">
+                        🎁 Current Prize Title (Displayed on Draw Stage)
+                    </label>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="text" id="prizeInput" oninput="savePrizeTitle()" placeholder="e.g., Camp Hoodie, Bluetooth Speaker, Grand Prize..."
+                            class="w-full px-4 py-3 rounded-xl bg-winter-night/90 border border-sky-400/30 text-white placeholder-sky-200/40 text-base font-semibold focus:outline-none focus:border-amber-400">
+                        <button type="button" onclick="saveCurrentPrizeAsPreset()" class="touch-manipulation px-4 py-3 rounded-xl bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/40 text-amber-200 text-xs sm:text-sm font-extrabold shrink-0 transition-colors flex items-center justify-center gap-1.5">
+                            <span>💾</span> <span>Save as Preset</span>
+                        </button>
+                    </div>
+
+                    <!-- Editable & Cloud-Saved Quick Presets -->
+                    <div class="pt-2 border-t border-sky-400/15 space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-sky-300/80">Quick Presets (Tap to select):</span>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="toggleEditPresets()" id="editPresetsBtn" class="touch-manipulation px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-sky-300/25 text-xs font-bold text-sky-100 transition-colors">
+                                    ✏️ Edit Presets
+                                </button>
+                                <button type="button" onclick="setQuickPrize('')" class="touch-manipulation px-3 py-1 rounded-lg bg-white/5 hover:bg-rose-500/20 border border-white/15 text-xs font-bold text-sky-200/70 transition-colors">
+                                    Clear Active
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="quickPrizesContainer" class="flex flex-wrap items-center gap-2">
+                            <!-- Rendered dynamically via JS -->
+                        </div>
+
+                        <!-- Add New Preset Row (Shown in Edit Mode) -->
+                        <div id="editPresetsTools" class="hidden pt-2 space-y-2.5">
+                            <div class="flex gap-2">
+                                <input type="text" id="newPresetInput" placeholder="Add new quick prize (e.g., 🎧 Wireless Earbuds)..."
+                                    class="w-full px-3.5 py-2 rounded-xl bg-winter-night border border-sky-400/30 text-white placeholder-sky-200/40 text-sm font-semibold focus:outline-none focus:border-amber-400"
+                                    onkeydown="if(event.key === 'Enter') addNewQuickPreset()">
+                                <button type="button" onclick="addNewQuickPreset()" class="touch-manipulation px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-winter-night text-xs sm:text-sm font-extrabold shrink-0 transition-colors">
+                                    + Add
+                                </button>
+                            </div>
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-sky-200/65">Changes save automatically to the cloud ☁️</span>
+                                <button type="button" onclick="resetDefaultQuickPrizes()" class="text-amber-300 hover:underline font-bold">
+                                    ↺ Reset Defaults
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Draw Count, Spin Mode & Duplicate Rule -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Winners Per Spin -->
+                    <div class="bg-black/25 p-5 rounded-2xl border border-sky-400/20 space-y-3">
+                        <label for="drawCountSelect" class="block text-xs font-extrabold uppercase tracking-wider text-sky-300">
+                            🎟️ Winners Per Spin
+                        </label>
+                        <select id="drawCountSelect" onchange="updateStagePills()" class="w-full px-4 py-3 rounded-xl bg-winter-night/90 border border-sky-400/30 text-white text-base font-bold focus:outline-none focus:border-amber-400">
+                            <option value="1">1 Winner per spin</option>
+                            <option value="3">3 Winners at once</option>
+                            <option value="5">5 Winners at once</option>
+                            <option value="10">10 Winners at once</option>
+                        </select>
+                        <label class="flex items-center gap-3 cursor-pointer select-none pt-2">
+                            <input type="checkbox" id="removeWinnerCheckbox" checked onchange="saveSettingsToggle()" class="w-5 h-5 rounded accent-amber-400">
+                            <span class="text-sm font-bold text-sky-100">Exclude winners from future draws</span>
+                        </label>
+                    </div>
+
+                    <!-- Spin Animation Style & MC Hype Tools -->
+                    <div class="bg-black/25 p-5 rounded-2xl border border-sky-400/20 space-y-4">
+                        <div class="space-y-2.5">
+                            <span class="block text-xs font-extrabold uppercase tracking-wider text-amber-300">
+                                🎬 Spin Animation Style
+                            </span>
+                            <div class="grid grid-cols-2 gap-2 bg-winter-night/90 p-1.5 rounded-xl border border-sky-400/25">
+                                <button type="button" onclick="setSpinMode('normal')" id="mode-normal" class="touch-manipulation py-2.5 rounded-lg text-xs sm:text-sm font-extrabold bg-sky-500 text-white transition-all">⚡ Normal (~2.5s)</button>
+                                <button type="button" onclick="setSpinMode('suspense')" id="mode-suspense" class="touch-manipulation py-2.5 rounded-lg text-xs sm:text-sm font-extrabold text-amber-200 hover:bg-white/10 transition-all">🥁 Grand Suspense</button>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2 pt-2 border-t border-sky-400/15">
+                            <span class="block text-xs font-extrabold uppercase tracking-wider text-sky-300">
+                                🎤 Test Stage Effects
+                            </span>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" onclick="hypeDrumroll()" class="touch-manipulation px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-sky-300/20 text-xs font-bold text-sky-100">🥁 Drumroll</button>
+                                <button type="button" onclick="triggerSnowstormBurst()" class="touch-manipulation px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-sky-300/20 text-xs font-bold text-sky-100">❄️ Snow Burst</button>
+                                <button type="button" onclick="triggerWinterFireworks()" class="touch-manipulation px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-amber-300/25 text-xs font-bold text-amber-200">🎆 Fireworks</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- CUSTOM CONFIRMATION DIALOG -->
+    <div id="customDialogModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-winter-deep rounded-3xl max-w-sm w-full p-6 shadow-2xl border-2 border-sky-400/40 animate-pop-in space-y-4 text-white">
+            <h3 id="dialogTitle" class="font-display text-xl font-bold text-amber-300">Confirm Action</h3>
+            <p id="dialogMessage" class="text-sm text-sky-100/85 font-medium leading-relaxed"></p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeCustomDialog()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-sky-100 text-sm font-bold">
+                    Cancel
+                </button>
+                <button id="dialogConfirmBtn" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-winter-night text-sm font-extrabold shadow-md">
+                    Confirm
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION BANNER -->
+    <div id="toastBanner" class="fixed top-20 right-4 z-50 hidden bg-winter-night/95 text-white px-4 py-3 rounded-2xl shadow-2xl border border-amber-400/50 text-sm font-bold flex items-center gap-2 animate-pop-in">
+        <span id="toastIcon">❄️</span>
+        <span id="toastText">Notification</span>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // =========================================================================
+        // 1. FIREBASE CLOUD PERSISTENCE SETUP
+        // =========================================================================
+        let app = null;
+        let auth = null;
+        let db = null;
+        let useCloudSync = false;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'winter-camp-lucky-draw';
+
+        // Uses your Firebase project automatically when uploaded to GitHub Pages
+        const USER_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyDrfnSfx7IPuQDUcDa_vZPCPT6WLUSQ3JQ",
+            authDomain: "thanksgivingnwe-reply.firebaseapp.com",
+            projectId: "thanksgivingnwe-reply",
+            storageBucket: "thanksgivingnwe-reply.firebasestorage.app",
+            messagingSenderId: "187505572121",
+            appId: "1:187505572121:web:a54a40a0923e5e2d99ed88"
+        };
+
+        try {
+            const firebaseConfig = (typeof __firebase_config !== 'undefined' && __firebase_config)
+                ? JSON.parse(__firebase_config)
+                : USER_FIREBASE_CONFIG;
+            app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+            useCloudSync = true;
+        } catch (err) {
+            console.warn("Firebase unavailable, running in memory mode:", err);
+            useCloudSync = false;
+        }
+
+        // Allow optional ?room=MYCAMP in URL so you can run separate events if desired
+        const urlParams = new URLSearchParams(window.location.search);
+        const roomCode = (urlParams.get('room') || 'WINTER-CAMP-2026').replace(/[^a-zA-Z0-9_-]/g, '').toUpperCase() || 'WINTER-CAMP-2026';
+
+        // =========================================================================
+        // 2. APPLICATION STATE
+        // =========================================================================
+        const WINTER_BADGES = ['⛄', '❄️', '🎿', '🧣', '🦌', '🌟', '🛷', '🧤', '🎄', '🐧'];
+        const DEFAULT_QUICK_PRIZES = [
+            '🎁 Mystery Gift Box',
+            '🧥 Winter Camp Hoodie',
+            '🍫 Hot Cocoa & Snacks',
+            '🏆 Grand Prize'
+        ];
+
+        const appState = {
+            user: null,
+            activeTab: 'stage',
+            roster: [],          // Array of { id, name } (Starts blank!)
+            winners: [],         // Array of { id, camperId, name, prize, round, drawnAt, badge } (newest first)
+            currentPrize: '',
+            quickPrizes: [...DEFAULT_QUICK_PRIZES],
+            isEditingPresets: false,
+            removeAfterDraw: true,
+            spinMode: 'normal',  // 'normal' or 'suspense'
+            isSpinning: false,
+            lastDrawBatchIds: [], // Stores winner record IDs from the most recent spin for quick Undo
+            soundEnabled: true,
+            rosterFilter: 'all',
+            rosterRenderLimit: 90,
+            hasLoadedCloud: false
+        };
+
+        // =========================================================================
+        // 3. WEB AUDIO SYNTHESIZER (CRISP WINTER CHIMES & FANFARE)
+        // =========================================================================
+        const AudioEngine = {
+            ctx: null,
+            getCtx() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) this.ctx = new AudioCtx();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+                return this.ctx;
+            },
+            playTone(freq, duration = 0.12, type = 'sine', volume = 0.11, delay = 0) {
+                if (!appState.soundEnabled) return;
+                try {
+                    const ctx = this.getCtx();
+                    if (!ctx) return;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+                    gain.gain.setValueAtTime(volume, ctx.currentTime + delay);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(ctx.currentTime + delay);
+                    osc.stop(ctx.currentTime + delay + duration);
+                } catch (e) {}
+            },
+            playTick(step) {
+                // Crystalline bell-like tick as the slot drum spins
+                const scale = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
+                const freq = scale[step % scale.length];
+                this.playTone(freq, 0.045, 'triangle', 0.065);
+            },
+            playClick() {
+                this.playTone(660, 0.07, 'sine', 0.08);
+            },
+            playDrumroll(durationMs = 1100) {
+                if (!appState.soundEnabled) return;
+                const hits = Math.floor(durationMs / 62);
+                for (let i = 0; i < hits; i++) {
+                    const freq = 130 + (i % 2) * 30 + (i / hits) * 55;
+                    this.playTone(freq, 0.05, 'triangle', 0.08 + (i / hits) * 0.06, i * 0.06);
+                }
+            },
+            playFanfare() {
+                // Bright celebratory winter gala chord arpeggio
+                const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98];
+                notes.forEach((n, i) => {
+                    this.playTone(n, 0.42, 'triangle', 0.13, i * 0.065);
+                    this.playTone(n * 2, 0.25, 'sine', 0.04, i * 0.065);
+                });
+            }
+        };
+
+        // =========================================================================
+        // 4. HELPERS & CRYPTOGRAPHIC RANDOMNESS
+        // =========================================================================
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function secureRandomFloat() {
+            if (window.crypto && window.crypto.getRandomValues) {
+                const arr = new Uint32Array(1);
+                window.crypto.getRandomValues(arr);
+                return arr[0] / 4294967296;
+            }
+            return Math.random();
+        }
+
+        function secureRandomInt(max) {
+            if (max <= 0) return 0;
+            return Math.floor(secureRandomFloat() * max);
+        }
+
+        function makeCamperId() {
+            return 'c_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+        }
+
+        function getStateDocRef() {
+            // Rule 1: Strict public data path with 6 segments
+            return doc(db, 'artifacts', appId, 'public', 'data', 'winter_camp_draws', roomCode);
+        }
+
+        function getDrawnCamperIdSet() {
+            return new Set(appState.winners.map(w => w.camperId));
+        }
+
+        function getEligibleCampers() {
+            if (!appState.removeAfterDraw) return [...appState.roster];
+            const drawnSet = getDrawnCamperIdSet();
+            return appState.roster.filter(c => !drawnSet.has(c.id));
+        }
+
+        function setCloudStatus(text, state = 'saved') {
+            const dot = document.getElementById('cloudStatusDot');
+            const label = document.getElementById('cloudStatusText');
+            const pill = document.getElementById('cloudStatusPill');
+            if (!label || !dot || !pill) return;
+
+            label.textContent = text;
+            if (state === 'saved') {
+                pill.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-xs font-bold text-emerald-300';
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+            } else if (state === 'saving') {
+                pill.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-500/15 border border-sky-400/30 text-xs font-bold text-sky-300';
+                dot.className = 'w-2 h-2 rounded-full bg-sky-400 animate-ping';
+            } else {
+                pill.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/30 text-xs font-bold text-amber-300';
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+            }
+        }
+
+        // =========================================================================
+        // 5. CLOUD SYNC (LOAD & SAVE)
+        // =========================================================================
+        async function saveStateToCloud() {
+            if (!useCloudSync || !appState.user) {
+                setCloudStatus('Local Only', 'warn');
+                return;
+            }
+            setCloudStatus('Saving...', 'saving');
+            try {
+                await setDoc(getStateDocRef(), {
+                    roster: appState.roster,
+                    winners: appState.winners,
+                    currentPrize: appState.currentPrize,
+                    quickPrizes: appState.quickPrizes,
+                    removeAfterDraw: appState.removeAfterDraw,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+                setCloudStatus('Saved ☁️', 'saved');
+            } catch (err) {
+                console.error("Failed to save to Firestore:", err);
+                setCloudStatus('Save Error', 'warn');
+                showToast("Could not save to cloud. Check internet connection.", "⚠️");
+            }
+        }
+
+        async function initApp() {
+            document.getElementById('eventCodeLabel').textContent = roomCode;
+            initSnowflakes();
+
+            // Spacebar shortcut to spin on the Draw Stage when not typing in an input
+            window.addEventListener('keydown', (e) => {
+                if (e.code === 'Space' && appState.activeTab === 'stage' && !appState.isSpinning) {
+                    const tag = (document.activeElement?.tagName || '').toLowerCase();
+                    const dialogOpen = !document.getElementById('customDialogModal').classList.contains('hidden');
+                    if (tag !== 'input' && tag !== 'textarea' && tag !== 'select' && !dialogOpen) {
+                        e.preventDefault();
+                        startWinterDraw();
+                    }
+                }
+            });
+
+            if (useCloudSync && auth) {
+                try {
+                    // Rule 3: Always authenticate BEFORE any Firestore call
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                        appState.user = cred.user;
+                    } else {
+                        const cred = await signInAnonymously(auth);
+                        appState.user = cred.user;
+                    }
+                } catch (err) {
+                    console.error("Auth failed, switching to local mode:", err);
+                    useCloudSync = false;
+                }
+            }
+
+            if (useCloudSync && appState.user) {
+                onSnapshot(getStateDocRef(), (snap) => {
+                    if (snap.exists()) {
+                        const data = snap.data();
+                        appState.roster = Array.isArray(data.roster) ? data.roster : [];
+                        appState.winners = Array.isArray(data.winners) ? data.winners : [];
+                        appState.currentPrize = typeof data.currentPrize === 'string' ? data.currentPrize : '';
+                        if (Array.isArray(data.quickPrizes)) {
+                            appState.quickPrizes = data.quickPrizes;
+                        }
+                        appState.removeAfterDraw = data.removeAfterDraw !== false;
+
+                        const prizeEl = document.getElementById('prizeInput');
+                        if (prizeEl && document.activeElement !== prizeEl) {
+                            prizeEl.value = appState.currentPrize;
+                        }
+                        const cb = document.getElementById('removeWinnerCheckbox');
+                        if (cb) cb.checked = appState.removeAfterDraw;
+                    } else if (!appState.hasLoadedCloud) {
+                        // Start with a clean blank roster as requested
+                        appState.roster = [];
+                        appState.winners = [];
+                    }
+
+                    appState.hasLoadedCloud = true;
+                    setCloudStatus('Saved ☁️', 'saved');
+                    finishInitialReveal();
+                    refreshAllViews();
+                }, (err) => {
+                    console.error("Firestore snapshot error:", err);
+                    setCloudStatus('Offline Mode', 'warn');
+                    if (!appState.hasLoadedCloud) {
+                        appState.roster = [];
+                        appState.hasLoadedCloud = true;
+                        finishInitialReveal();
+                        refreshAllViews();
+                    }
+                });
+            } else {
+                appState.roster = [];
+                setCloudStatus('Local Mode', 'warn');
+                finishInitialReveal();
+                refreshAllViews();
+            }
+        }
+
+        function finishInitialReveal() {
+            document.getElementById('loadingOverlay').classList.add('hidden');
+            switchTab(appState.activeTab);
+        }
+
+        function generateSampleCampers(count = 300) {
+            const firstNames = [
+                "Alex", "Chloe", "Ethan", "Hannah", "Lucas", "Maya", "Noah", "Sophia",
+                "Liam", "Grace", "Owen", "Zoe", "Leo", "Mia", "Daniel", "Emma",
+                "Ryan", "Olivia", "Jayden", "Ava", "Kevin", "Lily", "Eric", "Amber",
+                "Justin", "Claire", "Nathan", "Emily", "Jason", "Bella"
+            ];
+            const lastInitials = ["Chen", "Lin", "Wang", "Wu", "Chang", "Lee", "Liu", "Huang", "Yang", "Tsai"];
+            const cabins = ["Pine", "Frost", "Aurora", "Glacier", "Summit", "Cedar"];
+            const list = [];
+            for (let i = 1; i <= count; i++) {
+                const fn = firstNames[(i - 1) % firstNames.length];
+                const ln = lastInitials[Math.floor((i - 1) / firstNames.length) % lastInitials.length];
+                const cabin = cabins[(i - 1) % cabins.length];
+                const num = String(i).padStart(3, '0');
+                list.push({
+                    id: `sample_${num}`,
+                    name: `#${num} ${fn} ${ln} (${cabin})`
+                });
+            }
+            return list;
+        }
+
+        // =========================================================================
+        // 6. NAVIGATION & GLOBAL UI REFRESH
+        // =========================================================================
+        window.switchTab = function(tabName) {
+            appState.activeTab = tabName;
+            ['stage', 'roster', 'winners', 'settings'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`tab-${t}`);
+                if (t === tabName) {
+                    btn.className = 'touch-manipulation px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-md';
+                } else {
+                    btn.className = 'touch-manipulation px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 text-sky-100/80 hover:bg-white/10';
+                }
+            });
+            document.getElementById(`view-${tabName}`).classList.remove('hidden');
+
+            if (tabName === 'roster') renderRosterList();
+            if (tabName === 'winners') renderWinnersLog();
+            if (tabName === 'stage') updateStagePills();
+        };
+
+        window.updateStagePills = function() {
+            const eligible = getEligibleCampers().length;
+            const drawCount = parseInt(document.getElementById('drawCountSelect')?.value, 10) || 1;
+            const prizeText = appState.currentPrize || '';
+
+            const heading = document.getElementById('stagePrizeHeading');
+            if (heading) {
+                heading.textContent = prizeText
+                    ? `🎁 ${prizeText}`
+                    : '❄️ Winter Camp Lucky Draw ❄️';
+            }
+
+            const countPill = document.getElementById('stageDrawCountPill');
+            if (countPill) {
+                countPill.textContent = drawCount === 1 ? '🎟️ Drawing 1 Winner' : `🎟️ Drawing ${drawCount} Winners`;
+            }
+
+            const poolPill = document.getElementById('stagePoolPill');
+            if (poolPill) {
+                poolPill.textContent = `🏕️ ${eligible} Eligible`;
+            }
+
+            const modePill = document.getElementById('stageModePill');
+            if (modePill) {
+                modePill.textContent = appState.spinMode === 'suspense' ? '🥁 Grand Suspense' : '⚡ Normal Spin';
+            }
+        };
+
+        function refreshAllViews() {
+            const total = appState.roster.length;
+            const eligible = getEligibleCampers().length;
+            const drawn = appState.winners.length;
+
+            document.getElementById('statTotal').textContent = total;
+            document.getElementById('statEligible').textContent = eligible;
+            document.getElementById('statDrawn').textContent = drawn;
+            document.getElementById('navRosterCount').textContent = total;
+            document.getElementById('navWinnersCount').textContent = drawn;
+
+            // Show helpful empty-roster banner if no campers are loaded yet
+            const emptyNotice = document.getElementById('emptyRosterNotice');
+            if (emptyNotice) {
+                if (total === 0) {
+                    emptyNotice.classList.remove('hidden');
+                } else {
+                    emptyNotice.classList.add('hidden');
+                }
+            }
+
+            // Update pool progress bar (in Settings tab)
+            const drawnUniqueCount = Math.min(total, getDrawnCamperIdSet().size);
+            const pct = total > 0 ? Math.round((drawnUniqueCount / total) * 100) : 0;
+            const bar = document.getElementById('poolProgressBar');
+            const pctLabel = document.getElementById('poolProgressText');
+            if (bar) bar.style.width = `${pct}%`;
+            if (pctLabel) pctLabel.textContent = total > 0 ? `${pct}% Drawn (${drawnUniqueCount} of ${total})` : '0% Drawn';
+
+            updateStagePills();
+            if (!appState.isEditingPresets) renderQuickPrizes();
+            if (appState.activeTab === 'roster') renderRosterList();
+            if (appState.activeTab === 'winners') renderWinnersLog();
+        }
+
+        let prizeSaveTimer = null;
+        window.savePrizeTitle = function() {
+            appState.currentPrize = document.getElementById('prizeInput').value.trim();
+            updateStagePills();
+            if (!appState.isEditingPresets) renderQuickPrizes();
+            clearTimeout(prizeSaveTimer);
+            prizeSaveTimer = setTimeout(() => saveStateToCloud(), 450);
+        };
+
+        window.setQuickPrize = function(prizeText) {
+            const input = document.getElementById('prizeInput');
+            if (input) input.value = prizeText;
+            appState.currentPrize = prizeText;
+            updateStagePills();
+            if (!appState.isEditingPresets) renderQuickPrizes();
+            AudioEngine.playClick();
+            saveStateToCloud();
+            showToast(prizeText ? `Prize set to: ${prizeText}` : 'Prize title cleared.', "🎁");
+        };
+
+        window.selectQuickPrize = function(index) {
+            const prizeText = appState.quickPrizes[index];
+            if (typeof prizeText === 'string') {
+                setQuickPrize(prizeText);
+            }
+        };
+
+        window.saveCurrentPrizeAsPreset = async function() {
+            const val = document.getElementById('prizeInput').value.trim();
+            if (!val) {
+                showToast("Type a prize title first to save it as a preset!", "⚠️");
+                return;
+            }
+            if (appState.quickPrizes.some(p => p.toLowerCase() === val.toLowerCase())) {
+                showToast("That prize is already in your Quick Presets!", "✨");
+                return;
+            }
+            appState.quickPrizes.push(val);
+            AudioEngine.playClick();
+            renderQuickPrizes();
+            await saveStateToCloud();
+            showToast(`Saved "${val}" to Quick Presets!`, "💾");
+        };
+
+        window.toggleEditPresets = async function() {
+            appState.isEditingPresets = !appState.isEditingPresets;
+            const btn = document.getElementById('editPresetsBtn');
+            const tools = document.getElementById('editPresetsTools');
+            if (appState.isEditingPresets) {
+                btn.textContent = '✅ Done Editing';
+                btn.className = 'touch-manipulation px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-winter-night text-xs font-extrabold transition-colors';
+                tools.classList.remove('hidden');
+            } else {
+                // Clean up any empty strings before saving
+                appState.quickPrizes = appState.quickPrizes.map(p => p.trim()).filter(Boolean);
+                btn.textContent = '✏️ Edit Presets';
+                btn.className = 'touch-manipulation px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-sky-300/25 text-xs font-bold text-sky-100 transition-colors';
+                tools.classList.add('hidden');
+                await saveStateToCloud();
+                showToast("Quick Presets saved!", "☁️");
+            }
+            AudioEngine.playClick();
+            renderQuickPrizes();
+        };
+
+        let presetEditTimer = null;
+        window.updateQuickPreset = function(index, value) {
+            appState.quickPrizes[index] = value;
+            clearTimeout(presetEditTimer);
+            presetEditTimer = setTimeout(() => saveStateToCloud(), 500);
+        };
+
+        window.addNewQuickPreset = async function() {
+            const input = document.getElementById('newPresetInput');
+            const val = input.value.trim();
+            if (!val) return;
+            appState.quickPrizes.push(val);
+            input.value = '';
+            AudioEngine.playClick();
+            renderQuickPrizes();
+            await saveStateToCloud();
+            showToast(`Added "${val}" preset!`, "✅");
+        };
+
+        window.deleteQuickPreset = async function(index) {
+            appState.quickPrizes.splice(index, 1);
+            AudioEngine.playClick();
+            renderQuickPrizes();
+            await saveStateToCloud();
+        };
+
+        window.resetDefaultQuickPrizes = async function() {
+            appState.quickPrizes = [...DEFAULT_QUICK_PRIZES];
+            AudioEngine.playClick();
+            renderQuickPrizes();
+            await saveStateToCloud();
+            showToast("Restored default Quick Presets.", "↺");
+        };
+
+        function renderQuickPrizes() {
+            const container = document.getElementById('quickPrizesContainer');
+            if (!container) return;
+
+            if (appState.isEditingPresets) {
+                if (appState.quickPrizes.length === 0) {
+                    container.innerHTML = `<span class="text-xs text-sky-200/50 italic">No presets yet. Add one below!</span>`;
+                    return;
+                }
+                container.innerHTML = appState.quickPrizes.map((prize, idx) => `
+                    <div class="flex items-center gap-1.5 w-full sm:w-auto bg-winter-night/90 border border-amber-400/40 rounded-xl px-2.5 py-1.5">
+                        <input type="text" value="${escapeHtml(prize)}" oninput="updateQuickPreset(${idx}, this.value)"
+                            class="bg-transparent text-white text-xs sm:text-sm font-semibold focus:outline-none w-full sm:w-44">
+                        <button type="button" onclick="deleteQuickPreset(${idx})" class="touch-manipulation px-1.5 py-0.5 rounded-lg text-rose-300 hover:bg-rose-500/25 text-xs font-bold" title="Delete preset">
+                            ✕
+                        </button>
+                    </div>
+                `).join('');
+                return;
+            }
+
+            if (appState.quickPrizes.length === 0) {
+                container.innerHTML = `<span class="text-xs text-sky-200/50 italic">No quick presets saved. Click "💾 Save as Preset" or "✏️ Edit Presets" to add some!</span>`;
+                return;
+            }
+
+            container.innerHTML = appState.quickPrizes.map((prize, idx) => {
+                const isActive = appState.currentPrize === prize;
+                return `
+                    <button type="button" onclick="selectQuickPrize(${idx})"
+                        class="touch-manipulation px-3.5 py-2 rounded-xl border text-xs font-bold transition-all ${isActive
+                            ? 'bg-amber-400 text-winter-night border-amber-300 shadow-md'
+                            : 'bg-white/5 hover:bg-sky-400/20 border-sky-300/20 text-sky-100'}">
+                        ${escapeHtml(prize)}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        window.setSpinMode = function(mode) {
+            appState.spinMode = mode;
+            const normBtn = document.getElementById('mode-normal');
+            const suspBtn = document.getElementById('mode-suspense');
+            if (mode === 'suspense') {
+                suspBtn.className = 'touch-manipulation py-2.5 rounded-lg text-xs sm:text-sm font-extrabold bg-gradient-to-r from-amber-400 to-orange-500 text-winter-night transition-all';
+                normBtn.className = 'touch-manipulation py-2.5 rounded-lg text-xs sm:text-sm font-extrabold text-sky-200 hover:bg-white/10 transition-all';
+                showToast("🥁 Grand Suspense Mode ON!", "✨");
+            } else {
+                normBtn.className = 'touch-manipulation py-2.5 rounded-lg text-xs sm:text-sm font-extrabold bg-sky-500 text-white transition-all';
+                suspBtn.className = 'touch-manipulation py-2.5 rounded-lg text-xs sm:text-sm font-extrabold text-amber-200 hover:bg-white/10 transition-all';
+            }
+            updateStagePills();
+            AudioEngine.playClick();
+        };
+
+        window.saveSettingsToggle = function() {
+            appState.removeAfterDraw = document.getElementById('removeWinnerCheckbox').checked;
+            refreshAllViews();
+            saveStateToCloud();
+        };
+
+        // =========================================================================
+        // 7. WINTER SLOT-DRUM LUCKY DRAW ENGINE (BUILT FOR 300+ NAMES)
+        // =========================================================================
+        window.startWinterDraw = function() {
+            if (appState.isSpinning) return;
+
+            const eligible = getEligibleCampers();
+            if (eligible.length === 0) {
+                showToast("No eligible campers left in the pool! Add names or reset winners.", "❄️");
+                return;
+            }
+
+            const requestedCount = parseInt(document.getElementById('drawCountSelect').value, 10) || 1;
+            const drawCount = Math.min(requestedCount, eligible.length);
+            const prizeName = document.getElementById('prizeInput').value.trim() || 'Winter Camp Prize';
+            appState.currentPrize = document.getElementById('prizeInput').value.trim();
+
+            // Pre-select cryptographic, unbiased unique winners using partial Fisher-Yates shuffle
+            const poolCopy = [...eligible];
+            const selectedWinners = [];
+            for (let i = 0; i < drawCount; i++) {
+                const randIdx = secureRandomInt(poolCopy.length);
+                selectedWinners.push(poolCopy.splice(randIdx, 1)[0]);
+            }
+
+            appState.isSpinning = true;
+            const spinBtn = document.getElementById('spinBtn');
+            const spinBtnText = document.getElementById('spinBtnText');
+            spinBtn.disabled = true;
+            spinBtn.classList.add('opacity-60');
+            spinBtnText.textContent = 'SPINNING...';
+
+            const viewport = document.getElementById('drumViewport');
+            const centerBar = document.getElementById('drumCenterBar');
+            const singleView = document.getElementById('singleDrumView');
+            const multiView = document.getElementById('multiWinnerView');
+            const quickBar = document.getElementById('postDrawQuickBar');
+
+            viewport.classList.add('drum-spinning');
+            centerBar.classList.remove('drum-locked', 'drum-suspense');
+            if (appState.spinMode === 'suspense') {
+                centerBar.classList.add('drum-suspense');
+                AudioEngine.playDrumroll(1200);
+            }
+            singleView.classList.remove('hidden');
+            multiView.classList.add('hidden');
+            quickBar.classList.add('hidden');
+
+            document.getElementById('drumStatusLabel').textContent = drawCount > 1
+                ? `❄️ Drawing ${drawCount} Winners for: ${prizeName}... ❄️`
+                : `❄️ Drawing for: ${prizeName}... ❄️`;
+            document.getElementById('drumFooterMessage').textContent = appState.spinMode === 'suspense'
+                ? `🥁 GRAND SUSPENSE SPIN · Mixing ${eligible.length} eligible campers...`
+                : `Mixing ${eligible.length} eligible campers in the Winter Drum...`;
+
+            // Normal spin (~2.5s) vs Grand Suspense spin (~4.4s)
+            const isSuspense = appState.spinMode === 'suspense';
+            const totalSteps = isSuspense ? (32 + secureRandomInt(8)) : (22 + secureRandomInt(8));
+            const startDelay = isSuspense ? (38 + secureRandomFloat() * 14) : (40 + secureRandomFloat() * 15);
+            const endDelay = isSuspense ? (460 + secureRandomFloat() * 140) : (280 + secureRandomFloat() * 110);
+            const curvePower = isSuspense ? (2.9 + secureRandomFloat() * 0.7) : (2.5 + secureRandomFloat() * 0.8);
+            let step = 0;
+
+            const primaryWinner = selectedWinners[0];
+
+            function getRandomNameExcluding(excludeId) {
+                if (eligible.length <= 1) return eligible[0].name;
+                let pick;
+                do {
+                    pick = eligible[secureRandomInt(eligible.length)];
+                } while (pick.id === excludeId);
+                return pick.name;
+            }
+
+            function runTick() {
+                const isFinalStep = step === totalSteps;
+                let centerName;
+
+                if (isFinalStep) {
+                    centerName = drawCount === 1
+                        ? `👑 ${primaryWinner.name} 👑`
+                        : `🎉 ${drawCount} Lucky Winners Selected! 🎉`;
+                } else {
+                    const randCamper = eligible[secureRandomInt(eligible.length)];
+                    centerName = randCamper.name;
+                }
+
+                const topName = getRandomNameExcluding(primaryWinner.id);
+                const bottomName = getRandomNameExcluding(primaryWinner.id);
+
+                document.getElementById('drumSlotTop').textContent = topName;
+                document.getElementById('drumSlotCenter').textContent = centerName;
+                document.getElementById('drumSlotBottom').textContent = bottomName;
+
+                AudioEngine.playTick(step);
+
+                if (step < totalSteps) {
+                    step++;
+                    const progress = step / totalSteps;
+                    const nextDelay = startDelay + Math.pow(progress, curvePower) * endDelay;
+                    setTimeout(runTick, nextDelay);
+                } else {
+                    setTimeout(() => {
+                        finalizeWinterDraw(selectedWinners, prizeName);
+                    }, 180);
+                }
+            }
+
+            runTick();
+        };
+
+        async function finalizeWinterDraw(winnersArr, prizeName) {
+            appState.isSpinning = false;
+            const spinBtn = document.getElementById('spinBtn');
+            const spinBtnText = document.getElementById('spinBtnText');
+            spinBtn.disabled = false;
+            spinBtn.classList.remove('opacity-60');
+            spinBtnText.textContent = 'SPIN THE DRUM!';
+
+            const viewport = document.getElementById('drumViewport');
+            const centerBar = document.getElementById('drumCenterBar');
+            viewport.classList.remove('drum-spinning');
+            centerBar.classList.remove('drum-suspense');
+            centerBar.classList.add('drum-locked');
+
+            const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const baseRound = appState.winners.length;
+            const newBatchIds = [];
+
+            // Prepend winners so newest is always at top
+            winnersArr.forEach((camper, idx) => {
+                const recordId = 'w_' + Date.now().toString(36) + '_' + idx + '_' + Math.random().toString(36).slice(2, 6);
+                const badge = WINTER_BADGES[(baseRound + idx) % WINTER_BADGES.length];
+                newBatchIds.push(recordId);
+                appState.winners.unshift({
+                    id: recordId,
+                    camperId: camper.id,
+                    name: camper.name,
+                    prize: prizeName,
+                    round: baseRound + idx + 1,
+                    drawnAt: timestamp,
+                    badge
+                });
+            });
+
+            appState.lastDrawBatchIds = newBatchIds;
+
+            // Update stage display
+            if (winnersArr.length === 1) {
+                const winBadge = WINTER_BADGES[baseRound % WINTER_BADGES.length];
+                document.getElementById('singleDrumView').classList.remove('hidden');
+                document.getElementById('multiWinnerView').classList.add('hidden');
+                document.getElementById('drumStatusLabel').textContent = `✨🎉 CONGRATULATIONS! WINNER FOR: ${prizeName.toUpperCase()} 🎉✨`;
+                document.getElementById('drumSlotTop').textContent = `${winBadge} ✨ Round #${baseRound + 1} ✨ ${winBadge}`;
+                document.getElementById('drumSlotCenter').textContent = `👑 ${winnersArr[0].name} 👑`;
+                document.getElementById('drumSlotBottom').textContent = `🎁 ${prizeName} 🎁`;
+                document.getElementById('drumFooterMessage').textContent = `Saved automatically to the Winners Log!`;
+            } else {
+                document.getElementById('singleDrumView').classList.add('hidden');
+                document.getElementById('multiWinnerView').classList.remove('hidden');
+                document.getElementById('drumStatusLabel').textContent = `✨🎉 ${winnersArr.length} WINNERS FOR: ${prizeName.toUpperCase()} 🎉✨`;
+                document.getElementById('multiWinnerGrid').innerHTML = winnersArr.map((w, i) => `
+                    <div class="bg-gradient-to-r from-amber-400/20 to-sky-400/20 border-2 border-amber-300/70 rounded-2xl px-4 py-3.5 flex items-center gap-3 text-left shadow-lg animate-pop-in">
+                        <span class="w-8 h-8 rounded-full bg-amber-400 text-winter-night font-display font-extrabold text-sm flex items-center justify-center shrink-0">${i + 1}</span>
+                        <span class="font-display text-lg sm:text-xl font-bold text-white break-words">${escapeHtml(w.name)}</span>
+                    </div>
+                `).join('');
+                document.getElementById('drumFooterMessage').textContent = `All ${winnersArr.length} winners saved automatically to the Winners Log!`;
+            }
+
+            document.getElementById('postDrawQuickBar').classList.remove('hidden');
+
+            AudioEngine.playFanfare();
+            triggerWinterFireworks();
+            if (appState.spinMode === 'suspense') {
+                setTimeout(() => triggerWinterFireworks(), 500);
+            }
+            refreshAllViews();
+            await saveStateToCloud();
+        }
+
+        window.undoLastDrawBatch = function() {
+            if (!appState.lastDrawBatchIds.length) return;
+            const count = appState.lastDrawBatchIds.length;
+            openCustomDialog(
+                "Undo Last Draw?",
+                `This will remove the ${count} winner${count === 1 ? '' : 's'} just drawn from the Winners Log and return them to the eligible pool.`,
+                async () => {
+                    const batchSet = new Set(appState.lastDrawBatchIds);
+                    appState.winners = appState.winners.filter(w => !batchSet.has(w.id));
+                    appState.lastDrawBatchIds = [];
+                    document.getElementById('postDrawQuickBar').classList.add('hidden');
+                    document.getElementById('drumCenterBar').classList.remove('drum-locked');
+                    document.getElementById('singleDrumView').classList.remove('hidden');
+                    document.getElementById('multiWinnerView').classList.add('hidden');
+                    document.getElementById('drumStatusLabel').textContent = '✨ Returned to Pool · Ready to Redraw ✨';
+                    document.getElementById('drumSlotCenter').textContent = '❄️ Tap Spin! ❄️';
+                    document.getElementById('drumFooterMessage').textContent = 'Previous draw undone and saved.';
+                    refreshAllViews();
+                    await saveStateToCloud();
+                    showToast("Returned to eligible pool!", "↩️");
+                }
+            );
+        };
+
+        // =========================================================================
+        // 8. ROSTER MANAGER (300+ PERFORMANCE OPTIMIZED)
+        // =========================================================================
+        window.addSingleCamper = async function() {
+            const input = document.getElementById('singleNameInput');
+            const name = input.value.trim();
+            if (!name) return;
+
+            appState.roster.unshift({ id: makeCamperId(), name });
+            input.value = '';
+            AudioEngine.playClick();
+            refreshAllViews();
+            await saveStateToCloud();
+            showToast(`Added "${name}" to the roster!`, "✅");
+        };
+
+        window.importBulkNames = async function(mode) {
+            const textarea = document.getElementById('bulkNamesInput');
+            const raw = textarea.value;
+            const parsed = raw
+                .split(/[\r\n,;\t]+/)
+                .map(s => s.trim())
+                .filter(Boolean);
+
+            if (parsed.length === 0) {
+                showToast("Please paste at least one name first.", "⚠️");
+                return;
+            }
+
+            const dedupe = document.getElementById('dedupeCheckbox').checked;
+
+            const performImport = async () => {
+                if (mode === 'replace') {
+                    appState.roster = [];
+                }
+
+                const existingLower = new Set(appState.roster.map(c => c.name.toLowerCase()));
+                let addedCount = 0;
+
+                parsed.forEach((name, idx) => {
+                    const lower = name.toLowerCase();
+                    if (dedupe && existingLower.has(lower)) return;
+                    existingLower.add(lower);
+                    appState.roster.push({
+                        id: 'c_' + Date.now().toString(36) + '_' + idx + '_' + Math.random().toString(36).slice(2, 5),
+                        name
+                    });
+                    addedCount++;
+                });
+
+                textarea.value = '';
+                appState.rosterRenderLimit = 90;
+                AudioEngine.playClick();
+                refreshAllViews();
+                await saveStateToCloud();
+                showToast(`Imported ${addedCount} camper${addedCount === 1 ? '' : 's'}! Total: ${appState.roster.length}`, "📋");
+            };
+
+            if (mode === 'replace' && appState.roster.length > 0) {
+                openCustomDialog(
+                    "Replace Entire Roster?",
+                    `This will replace your current ${appState.roster.length} names with the ${parsed.length} new names you pasted.`,
+                    performImport
+                );
+            } else {
+                await performImport();
+            }
+        };
+
+        window.handleFileUpload = function(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const text = String(e.target?.result || '');
+                document.getElementById('bulkNamesInput').value = text;
+                showToast(`Loaded "${file.name}"! Click Append or Replace to import.`, "📂");
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        };
+
+        window.loadSample300 = function() {
+            openCustomDialog(
+                "Load 300 Sample Campers?",
+                "This replaces the current roster with 300 sample Winter Camp names so you can test the drum roller.",
+                async () => {
+                    appState.roster = generateSampleCampers(300);
+                    appState.rosterRenderLimit = 90;
+                    refreshAllViews();
+                    await saveStateToCloud();
+                    showToast("Loaded 300 sample campers!", "❄️");
+                }
+            );
+        };
+
+        window.confirmClearRoster = function() {
+            openCustomDialog(
+                "Clear Entire Roster?",
+                "This removes all camper names from the list. (Your Winners Log will stay intact unless you reset it separately.)",
+                async () => {
+                    appState.roster = [];
+                    refreshAllViews();
+                    await saveStateToCloud();
+                    showToast("Roster cleared.", "🧹");
+                }
+            );
+        };
+
+        window.deleteCamper = async function(camperId) {
+            appState.roster = appState.roster.filter(c => c.id !== camperId);
+            refreshAllViews();
+            await saveStateToCloud();
+        };
+
+        window.setRosterFilter = function(filter) {
+            appState.rosterFilter = filter;
+            appState.rosterRenderLimit = 90;
+            ['all', 'eligible', 'drawn'].forEach(f => {
+                const btn = document.getElementById(`filter-${f}`);
+                btn.className = (f === filter)
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500 text-white'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-bold text-sky-200 hover:bg-white/10';
+            });
+            renderRosterList();
+        };
+
+        window.resetRosterLimitAndRender = function() {
+            appState.rosterRenderLimit = 90;
+            renderRosterList();
+        };
+
+        window.loadMoreRosterItems = function() {
+            appState.rosterRenderLimit += 120;
+            renderRosterList();
+        };
+
+        function renderRosterList() {
+            const query = (document.getElementById('rosterSearchInput')?.value || '').toLowerCase().trim();
+            const drawnSet = getDrawnCamperIdSet();
+
+            const filtered = appState.roster.filter(c => {
+                const isDrawn = drawnSet.has(c.id);
+                if (appState.rosterFilter === 'eligible' && isDrawn) return false;
+                if (appState.rosterFilter === 'drawn' && !isDrawn) return false;
+                if (query && !c.name.toLowerCase().includes(query)) return false;
+                return true;
+            });
+
+            const visible = filtered.slice(0, appState.rosterRenderLimit);
+            document.getElementById('rosterShowingNote').textContent = `Showing ${visible.length} of ${filtered.length} matching campers (Total Roster: ${appState.roster.length})`;
+
+            const grid = document.getElementById('rosterListGrid');
+            if (visible.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-10 text-sm text-sky-200/50 font-semibold">No campers match your search/filter.</div>`;
+            } else {
+                grid.innerHTML = visible.map(c => {
+                    const isDrawn = drawnSet.has(c.id);
+                    return `
+                        <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border ${isDrawn ? 'bg-amber-400/10 border-amber-400/35' : 'bg-white/5 border-sky-400/20'}">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="text-sm shrink-0">${isDrawn ? '🏆' : '❄️'}</span>
+                                <span class="text-sm font-semibold truncate ${isDrawn ? 'text-amber-200' : 'text-white'}">${escapeHtml(c.name)}</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                ${isDrawn ? `<span class="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[10px] font-extrabold">WON</span>` : ''}
+                                <button onclick="deleteCamper('${c.id}')" class="text-sky-300/50 hover:text-rose-400 text-xs font-bold px-1" title="Remove from roster">✕</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const loadMoreWrap = document.getElementById('rosterLoadMoreWrap');
+            if (filtered.length > visible.length) {
+                loadMoreWrap.classList.remove('hidden');
+            } else {
+                loadMoreWrap.classList.add('hidden');
+            }
+        }
+
+        // =========================================================================
+        // 9. WINNERS LOG, RETURN TO POOL & CSV EXPORT
+        // =========================================================================
+        window.renderWinnersLog = function() {
+            const query = (document.getElementById('winnersSearchInput')?.value || '').toLowerCase().trim();
+            const filtered = appState.winners.filter(w =>
+                !query ||
+                w.name.toLowerCase().includes(query) ||
+                (w.prize || '').toLowerCase().includes(query)
+            );
+
+            document.getElementById('winnersTotalLabel').textContent = `${appState.winners.length} Total Winner${appState.winners.length === 1 ? '' : 's'}`;
+            const container = document.getElementById('fullWinnersLogList');
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="text-center py-14 text-sky-200/50 text-sm font-semibold">No saved winners yet. Spin the drum on the Draw Stage! 🎰</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(w => `
+                <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-white/5 border border-amber-400/25 hover:border-amber-400/50 transition-colors">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="w-9 h-9 rounded-full bg-gradient-to-br from-amber-300 to-orange-500 text-winter-night font-display font-extrabold text-sm flex items-center justify-center shrink-0">
+                            #${w.round}
+                        </span>
+                        <div class="min-w-0">
+                            <p class="font-display text-lg font-bold text-white truncate">${escapeHtml(w.badge || '❄️')} ${escapeHtml(w.name)}</p>
+                            <p class="text-xs font-semibold text-amber-300">
+                                🎁 ${escapeHtml(w.prize)} <span class="text-sky-300/60 ml-2">🕒 ${escapeHtml(w.drawnAt || '')}</span>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="celebratePastWinner('${w.id}')" class="px-3 py-1.5 rounded-xl bg-amber-400/15 hover:bg-amber-400/30 text-amber-200 border border-amber-300/35 text-xs font-bold transition-colors" title="Show this winner on the main stage again">
+                            🎉 Spotlight
+                        </button>
+                        <button onclick="returnSingleWinnerToPool('${w.id}')" class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 text-rose-200 border border-rose-400/30 text-xs font-bold transition-colors">
+                            ↩️ Return to Pool
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        };
+
+        window.celebratePastWinner = function(winnerRecordId) {
+            const target = appState.winners.find(w => w.id === winnerRecordId);
+            if (!target) return;
+            switchTab('stage');
+            document.getElementById('singleDrumView').classList.remove('hidden');
+            document.getElementById('multiWinnerView').classList.add('hidden');
+            document.getElementById('drumCenterBar').classList.add('drum-locked');
+            document.getElementById('drumStatusLabel').textContent = `✨🎉 SPOTLIGHT REPLAY · ROUND #${target.round} 🎉✨`;
+            document.getElementById('drumSlotTop').textContent = `${target.badge || '❄️'} ✨ ${target.drawnAt || ''} ✨ ${target.badge || '❄️'}`;
+            document.getElementById('drumSlotCenter').textContent = `👑 ${target.name} 👑`;
+            document.getElementById('drumSlotBottom').textContent = `🎁 ${target.prize} 🎁`;
+            document.getElementById('drumFooterMessage').textContent = `Replaying winner spotlight!`;
+            AudioEngine.playFanfare();
+            triggerWinterFireworks();
+        };
+
+        window.returnSingleWinnerToPool = function(winnerRecordId) {
+            const target = appState.winners.find(w => w.id === winnerRecordId);
+            if (!target) return;
+            openCustomDialog(
+                "Return Winner to Pool?",
+                `Remove "${target.name}" from the Winners Log so they become eligible to be drawn again?`,
+                async () => {
+                    appState.winners = appState.winners.filter(w => w.id !== winnerRecordId);
+                    refreshAllViews();
+                    await saveStateToCloud();
+                    showToast(`${target.name} returned to the eligible pool.`, "↩️");
+                }
+            );
+        };
+
+        window.confirmResetWinnersOnly = function() {
+            if (appState.winners.length === 0) {
+                showToast("Winners Log is already empty.", "❄️");
+                return;
+            }
+            openCustomDialog(
+                "Reset All Winners?",
+                `This will clear all ${appState.winners.length} winners and put everyone back into the eligible pool. Your ${appState.roster.length} camper names will NOT be deleted.`,
+                async () => {
+                    appState.winners = [];
+                    appState.lastDrawBatchIds = [];
+                    document.getElementById('postDrawQuickBar').classList.add('hidden');
+                    document.getElementById('drumCenterBar').classList.remove('drum-locked');
+                    document.getElementById('drumSlotCenter').textContent = '❄️ Press Spin! ❄️';
+                    refreshAllViews();
+                    await saveStateToCloud();
+                    showToast("All winners reset! Everyone is eligible again.", "↺");
+                }
+            );
+        };
+
+        window.copyWinnersList = function() {
+            if (appState.winners.length === 0) {
+                showToast("No winners to copy yet!", "⚠️");
+                return;
+            }
+            const lines = [...appState.winners].reverse().map(w => `#${w.round} | ${w.name} | Prize: ${w.prize} (${w.drawnAt || ''})`);
+            const text = lines.join('\n');
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast("Winners list copied to clipboard!", "📋");
+            } catch (e) {
+                showToast("Could not copy automatically.", "⚠️");
+            }
+        };
+
+        window.downloadWinnersCSV = function() {
+            if (appState.winners.length === 0) {
+                showToast("No winners to export yet!", "⚠️");
+                return;
+            }
+            const header = "Round,Winner Name,Prize,Time Drawn\n";
+            const rows = [...appState.winners].reverse().map(w => {
+                const safeName = `"${String(w.name).replace(/"/g, '""')}"`;
+                const safePrize = `"${String(w.prize || '').replace(/"/g, '""')}"`;
+                return `${w.round},${safeName},${safePrize},"${w.drawnAt || ''}"`;
+            }).join('\n');
+
+            const blob = new Blob(["\uFEFF" + header + rows], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `winter_camp_winners_${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast("CSV downloaded!", "📥");
+        };
+
+        // =========================================================================
+        // 10. VISUAL EFFECTS, DIALOGS & UTILITIES
+        // =========================================================================
+        function initSnowflakes() {
+            const container = document.getElementById('snowLayer');
+            const flakes = ['❄️', '❅', '•', '✦'];
+            let html = '';
+            for (let i = 0; i < 22; i++) {
+                const left = (i * 4.7 + Math.random() * 4) % 100;
+                const duration = 9 + Math.random() * 11;
+                const delay = -Math.random() * 15;
+                const size = 10 + Math.random() * 14;
+                const icon = flakes[i % flakes.length];
+                html += `<div class="snowflake" style="left:${left}%; font-size:${size}px; animation-duration:${duration}s; animation-delay:${delay}s;">${icon}</div>`;
+            }
+            container.innerHTML = html;
+        }
+
+        window.triggerWinterFireworks = function() {
+            if (typeof confetti !== 'function') return;
+            const colors = ['#7DD3FC', '#38BDF8', '#FDE68A', '#FBBF24', '#FFFFFF'];
+            confetti({ particleCount: 75, angle: 60, spread: 68, origin: { x: 0.1, y: 0.65 }, colors });
+            confetti({ particleCount: 75, angle: 120, spread: 68, origin: { x: 0.9, y: 0.65 }, colors });
+            setTimeout(() => {
+                confetti({ particleCount: 95, spread: 100, origin: { x: 0.5, y: 0.55 }, colors });
+            }, 220);
+        };
+
+        window.triggerSnowstormBurst = function() {
+            if (typeof confetti !== 'function') return;
+            confetti({
+                particleCount: 110,
+                spread: 140,
+                startVelocity: 22,
+                gravity: 0.45,
+                ticks: 240,
+                origin: { x: 0.5, y: 0.05 },
+                colors: ['#FFFFFF', '#E0F2FE', '#BAE6FD', '#7DD3FC']
+            });
+            AudioEngine.playTick(4);
+        };
+
+        window.hypeDrumroll = function() {
+            AudioEngine.playDrumroll(1250);
+            showToast("🥁 Drumroll! Get ready campers!", "🥁");
+        };
+
+        window.toggleFullscreen = function() {
+            try {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen();
+                } else {
+                    document.exitFullscreen();
+                }
+            } catch (e) {
+                showToast("Fullscreen is unavailable in this preview window.", "🖥️");
+            }
+        };
+
+        window.toggleSound = function() {
+            appState.soundEnabled = !appState.soundEnabled;
+            document.getElementById('soundIcon').textContent = appState.soundEnabled ? '🔊' : '🔇';
+            if (appState.soundEnabled) AudioEngine.playClick();
+        };
+
+        let toastTimer = null;
+        function showToast(message, icon = "❄️") {
+            const banner = document.getElementById('toastBanner');
+            document.getElementById('toastText').textContent = message;
+            document.getElementById('toastIcon').textContent = icon;
+            banner.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => banner.classList.add('hidden'), 3200);
+        }
+
+        function openCustomDialog(title, message, onConfirm) {
+            document.getElementById('dialogTitle').textContent = title;
+            document.getElementById('dialogMessage').textContent = message;
+            document.getElementById('dialogConfirmBtn').onclick = () => {
+                closeCustomDialog();
+                if (onConfirm) onConfirm();
+            };
+            document.getElementById('customDialogModal').classList.remove('hidden');
+        }
+
+        window.closeCustomDialog = function() {
+            document.getElementById('customDialogModal').classList.add('hidden');
+        };
+
+        // Start app
+        initApp();
+    </script>
+</body>
+</html>
