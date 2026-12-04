@@ -143,6 +143,19 @@
         body.projector-mode #toastBanner {
             top: 1rem;
         }
+        body.projector-mode #sessionControlsBar {
+            display: none !important;
+        }
+        body.projector-mode #sessionBigDisplay {
+            text-align: center;
+        }
+        body.projector-mode #sessionReadoutRow {
+            justify-content: center;
+        }
+        body.projector-mode #sessionProgressWrap {
+            margin-left: auto;
+            margin-right: auto;
+        }
 
         ::-webkit-scrollbar { width: 8px; height: 8px; }
         ::-webkit-scrollbar-track { background: #0F1C3A; border-radius: 999px; }
@@ -378,6 +391,47 @@
                     <span class="hidden sm:inline-block w-2.5 h-2.5 rounded-full bg-amber-300 shadow-[0_0_12px_#FDE68A] animate-marquee-blink" style="animation-delay: 0.85s;"></span>
                     <span class="hidden md:inline-block w-2.5 h-2.5 rounded-full bg-sky-200 shadow-[0_0_12px_#BAE6FD] animate-marquee-blink" style="animation-delay: 1.0s;"></span>
                     <span class="hidden md:inline-block w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_12px_#FBBF24] animate-marquee-blink" style="animation-delay: 0.2s;"></span>
+                </div>
+
+                <!-- BIG TOP SESSION DRAWN & PER-PRIZE COUNTDOWN BANNER -->
+                <div id="stageSessionCounterBanner" class="rounded-2xl bg-black/30 border border-sky-300/25 px-4 py-3 sm:px-5 sm:py-3.5 space-y-2.5">
+                    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                        <!-- Big Audience Readout -->
+                        <div id="sessionBigDisplay" class="flex-1 min-w-0 text-center lg:text-left space-y-1.5">
+                            <div id="sessionReadoutRow" class="flex flex-wrap items-baseline justify-center lg:justify-start gap-x-3 gap-y-1">
+                                <span id="sessionMainReadout" class="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-sky-200 leading-none">
+                                    0 DRAWN
+                                </span>
+                                <span id="sessionSubReadout" class="text-xs sm:text-sm font-bold text-sky-200/80">
+                                    This Session
+                                </span>
+                            </div>
+                            <div id="sessionProgressWrap" class="hidden w-full max-w-md mx-auto lg:mx-0 h-2 rounded-full bg-white/10 overflow-hidden">
+                                <div id="sessionProgressBar" class="h-full rounded-full bg-gradient-to-r from-sky-400 via-amber-300 to-amber-400 transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Fast 1-Click Host Controls (Hidden in Projector Mode) -->
+                        <div id="sessionControlsBar" class="flex flex-wrap items-center justify-center lg:justify-end gap-1.5 sm:gap-2 text-xs font-bold shrink-0">
+                            <span class="text-[11px] uppercase tracking-wider text-sky-200/75 mr-0.5">Set Goal:</span>
+                            <button type="button" id="goalBtn-3" onclick="setActivePrizeTarget(3)" class="touch-manipulation px-2.5 py-1.5 rounded-lg border border-sky-300/25 bg-white/5 hover:bg-sky-400/20 text-sky-100 transition-colors">3</button>
+                            <button type="button" id="goalBtn-5" onclick="setActivePrizeTarget(5)" class="touch-manipulation px-2.5 py-1.5 rounded-lg border border-sky-300/25 bg-white/5 hover:bg-sky-400/20 text-sky-100 transition-colors">5</button>
+                            <button type="button" id="goalBtn-10" onclick="setActivePrizeTarget(10)" class="touch-manipulation px-2.5 py-1.5 rounded-lg border border-sky-300/25 bg-white/5 hover:bg-sky-400/20 text-sky-100 transition-colors">10</button>
+                            <button type="button" id="goalBtn-0" onclick="setActivePrizeTarget(0)" title="Unlimited / Open goal" class="touch-manipulation px-2.5 py-1.5 rounded-lg border border-sky-300/25 bg-white/5 hover:bg-sky-400/20 text-sky-100 transition-colors">∞</button>
+
+                            <div class="inline-flex items-center rounded-lg bg-winter-night/90 border border-sky-300/25 overflow-hidden ml-0.5">
+                                <button type="button" onclick="stepActivePrizeTarget(-1)" aria-label="Decrease goal" class="touch-manipulation px-2 py-1.5 text-sky-200 hover:bg-white/10 font-extrabold">−</button>
+                                <input type="number" id="prizeTargetInput" min="0" max="999" value="0" onchange="setActivePrizeTarget(this.value)" aria-label="Custom prize goal"
+                                    class="w-12 bg-transparent text-center text-white text-xs font-extrabold py-1 focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
+                                <button type="button" onclick="stepActivePrizeTarget(1)" aria-label="Increase goal" class="touch-manipulation px-2 py-1.5 text-sky-200 hover:bg-white/10 font-extrabold">+</button>
+                            </div>
+
+                            <button type="button" onclick="startNewDrawSession()" title="Start a fresh weekly draw session (keeps Winners Log intact)"
+                                class="touch-manipulation px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/30 border border-sky-300/30 text-sky-100 transition-colors ml-0.5">
+                                ↺ New Session
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Compact Prize & Pool Status Header -->
@@ -802,6 +856,7 @@
     <div id="projectorPill" class="hidden fixed bottom-4 right-4 z-40 max-w-[calc(100vw-2rem)]">
         <div class="flex flex-wrap items-center gap-2 px-3 py-2 rounded-full bg-winter-night/90 backdrop-blur-xl border border-sky-300/35 shadow-[0_12px_40px_rgba(0,0,0,0.7)] text-xs font-bold">
             <span id="pillPrizeBadge" class="max-w-[160px] truncate text-amber-200 px-2">🎁 Winter Camp 2027</span>
+            <span id="pillRemainingBadge" class="hidden px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/35 text-amber-200"></span>
             <span id="pillEligibleBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-400/15 border border-emerald-300/30 text-emerald-200">🎟️ 0</span>
             <button type="button" id="pillSpinBtn" onclick="startWinterDraw()" class="touch-manipulation px-3 py-1.5 rounded-full bg-gradient-to-r from-amber-300 to-orange-500 hover:from-amber-200 hover:to-orange-400 text-winter-night font-extrabold shadow-md transition-all">
                 🎰 Spin
@@ -845,6 +900,7 @@
                     <div id="celebrationPrizeBanner" class="inline-block max-w-full px-5 py-2 rounded-2xl bg-gradient-to-r from-amber-400/20 via-amber-300/25 to-amber-400/20 border border-amber-300/45 text-amber-200 font-display text-xl sm:text-2xl font-bold shadow-inner break-words">
                         🎁 Winter Camp Prize
                     </div>
+                    <div id="celebrationSessionProgress" class="flex justify-center"></div>
                 </div>
 
                 <!-- Winner Name(s) Display -->
@@ -938,7 +994,8 @@
         const PREF_KEYS = {
             spinMode: 'wc2027_spin_mode',
             soundEnabled: 'wc2027_sound_enabled',
-            projectorMode: 'wc2027_projector_mode'
+            projectorMode: 'wc2027_projector_mode',
+            sessionState: 'wc2027_session_state'
         };
         const WINTER_BADGES = ['⛄', '❄️', '🎿', '🧣', '🦌', '🌟', '🛷', '🧤', '🎄', '🐧'];
         const LEGACY_DEFAULT_QUICK_PRIZES = [
@@ -972,9 +1029,11 @@
             user: null,
             activeTab: 'stage',
             roster: [],          // Array of { id, name } (Starts blank!)
-            winners: [],         // Array of { id, camperId, name, prize, round, drawnAt, badge } (newest first)
+            winners: [],         // Array of { id, camperId, name, prize, round, drawnAt, badge, sessionId } (newest first)
             currentPrize: '',
             quickPrizes: [...DEFAULT_QUICK_PRIZES],
+            sessionId: 'sess_' + Date.now().toString(36),
+            prizeTargets: {},    // Map of normalizePrizeKey(name) -> target count (0/omitted = open)
             isEditingPresets: false,
             removeAfterDraw: true,
             spinMode: 'normal',  // 'normal' or 'suspense'
@@ -987,6 +1046,61 @@
             hasLoadedCloud: false,
             hasInitialRevealed: false
         };
+
+        function normalizePrizeKey(prizeText) {
+            return (String(prizeText || '').trim().toLowerCase()) || '__default__';
+        }
+
+        function getActivePrizeName() {
+            return (appState.currentPrize || '').trim() || 'Winter Camp Prize';
+        }
+
+        function getSessionWinners() {
+            return appState.winners.filter(w => w.sessionId === appState.sessionId);
+        }
+
+        function getSessionDrawnForPrize(prizeName) {
+            const targetKey = normalizePrizeKey(prizeName);
+            return getSessionWinners().filter(w => normalizePrizeKey(w.prize) === targetKey).length;
+        }
+
+        function getPrizeTarget(prizeName) {
+            const key = normalizePrizeKey(prizeName);
+            return Math.max(0, parseInt(appState.prizeTargets?.[key], 10) || 0);
+        }
+
+        function sanitizePrizeTargets(rawTargets) {
+            const clean = {};
+            if (!rawTargets || typeof rawTargets !== 'object' || Array.isArray(rawTargets)) return clean;
+            Object.entries(rawTargets).forEach(([k, v]) => {
+                const n = Math.max(0, Math.min(999, parseInt(v, 10) || 0));
+                if (n > 0) clean[k] = n;
+            });
+            return clean;
+        }
+
+        function loadSessionPrefsLocal() {
+            try {
+                const raw = readLocalPref(PREF_KEYS.sessionState, '');
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === 'object') {
+                    if (typeof parsed.sessionId === 'string' && parsed.sessionId.trim()) {
+                        appState.sessionId = parsed.sessionId.trim();
+                    }
+                    if (parsed.prizeTargets) {
+                        appState.prizeTargets = sanitizePrizeTargets(parsed.prizeTargets);
+                    }
+                }
+            } catch (_) {}
+        }
+
+        function saveSessionPrefsLocal() {
+            writeLocalPref(PREF_KEYS.sessionState, JSON.stringify({
+                sessionId: appState.sessionId,
+                prizeTargets: appState.prizeTargets
+            }));
+        }
 
         // =========================================================================
         // 3. WEB AUDIO SYNTHESIZER (SNAPPY ARCADE DRUM & WINTER CHIMES)
@@ -1190,6 +1304,8 @@
                     winners: appState.winners,
                     currentPrize: appState.currentPrize,
                     quickPrizes: appState.quickPrizes,
+                    sessionId: appState.sessionId,
+                    prizeTargets: appState.prizeTargets,
                     removeAfterDraw: appState.removeAfterDraw,
                     updatedAt: serverTimestamp()
                 }, { merge: true });
@@ -1214,6 +1330,7 @@
             applySoundUI();
 
             appState.projectorMode = readLocalPref(PREF_KEYS.projectorMode, 'false') === 'true';
+            loadSessionPrefsLocal();
             renderQuickPrizes();
 
             // Zero-latency Web Audio warm-up on first user interaction
@@ -1307,6 +1424,13 @@
                                 ? [...DEFAULT_QUICK_PRIZES]
                                 : data.quickPrizes;
                         }
+                        if (typeof data.sessionId === 'string' && data.sessionId.trim()) {
+                            appState.sessionId = data.sessionId.trim();
+                        }
+                        if (data.prizeTargets && typeof data.prizeTargets === 'object' && !Array.isArray(data.prizeTargets)) {
+                            appState.prizeTargets = sanitizePrizeTargets(data.prizeTargets);
+                        }
+                        saveSessionPrefsLocal();
                         appState.removeAfterDraw = data.removeAfterDraw !== false;
 
                         const prizeEl = document.getElementById('prizeInput');
@@ -1433,6 +1557,124 @@
             const pillEligible = document.getElementById('pillEligibleBadge');
             if (pillEligible) {
                 pillEligible.textContent = `🎟️ ${eligible}`;
+            }
+
+            renderStageSessionBanner();
+        };
+
+        function renderStageSessionBanner() {
+            const activePrize = getActivePrizeName();
+            const drawn = getSessionDrawnForPrize(activePrize);
+            const target = getPrizeTarget(activePrize);
+            const totalSession = getSessionWinners().length;
+
+            const mainReadout = document.getElementById('sessionMainReadout');
+            const subReadout = document.getElementById('sessionSubReadout');
+            const progressWrap = document.getElementById('sessionProgressWrap');
+            const progressBar = document.getElementById('sessionProgressBar');
+            const targetInput = document.getElementById('prizeTargetInput');
+            const pillRemaining = document.getElementById('pillRemainingBadge');
+
+            if (mainReadout && subReadout && progressWrap && progressBar) {
+                if (target > 0) {
+                    const remaining = Math.max(0, target - drawn);
+                    const pct = Math.min(100, Math.round((drawn / target) * 100));
+                    progressWrap.classList.remove('hidden');
+                    progressBar.style.width = `${pct}%`;
+
+                    if (remaining > 1) {
+                        mainReadout.className = 'font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold frost-gold-shimmer leading-none';
+                        mainReadout.textContent = `${remaining} LEFT`;
+                        subReadout.textContent = `${drawn} / ${target} Drawn This Session`;
+                        progressBar.className = 'h-full rounded-full bg-gradient-to-r from-sky-400 via-amber-300 to-amber-400 transition-all duration-500';
+                    } else if (remaining === 1) {
+                        mainReadout.className = 'font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-amber-300 drop-shadow-[0_0_16px_rgba(251,191,36,0.65)] leading-none';
+                        mainReadout.textContent = '1 LEFT!';
+                        subReadout.textContent = `${drawn} / ${target} Drawn This Session`;
+                        progressBar.className = 'h-full rounded-full bg-gradient-to-r from-amber-400 via-orange-400 to-rose-400 transition-all duration-500';
+                    } else {
+                        mainReadout.className = 'font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-emerald-300 leading-none';
+                        mainReadout.textContent = '✅ 0 LEFT · ALL DONE!';
+                        subReadout.textContent = drawn > target
+                            ? `${target} / ${target} + ${drawn - target} Bonus`
+                            : `${drawn} / ${target} Drawn`;
+                        progressBar.className = 'h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-300 transition-all duration-500';
+                    }
+                } else {
+                    progressWrap.classList.add('hidden');
+                    mainReadout.className = 'font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-sky-200 leading-none';
+                    mainReadout.textContent = `${drawn} DRAWN`;
+                    subReadout.textContent = totalSession > drawn
+                        ? `This Session · Total this session: ${totalSession}`
+                        : 'This Session';
+                }
+            }
+
+            if (targetInput && document.activeElement !== targetInput) {
+                targetInput.value = target;
+            }
+
+            [3, 5, 10, 0].forEach(val => {
+                const btn = document.getElementById(`goalBtn-${val}`);
+                if (!btn) return;
+                const isSelected = target === val;
+                btn.className = isSelected
+                    ? 'touch-manipulation px-2.5 py-1.5 rounded-lg border border-amber-200 bg-amber-400 text-winter-night font-extrabold shadow transition-colors'
+                    : 'touch-manipulation px-2.5 py-1.5 rounded-lg border border-sky-300/25 bg-white/5 hover:bg-sky-400/20 text-sky-100 transition-colors';
+            });
+
+            if (pillRemaining) {
+                if (target > 0) {
+                    const rem = Math.max(0, target - drawn);
+                    pillRemaining.textContent = rem === 0 ? '✓ Done' : `${rem} left`;
+                    pillRemaining.classList.remove('hidden');
+                } else if (drawn > 0) {
+                    pillRemaining.textContent = `${drawn} drawn`;
+                    pillRemaining.classList.remove('hidden');
+                } else {
+                    pillRemaining.classList.add('hidden');
+                }
+            }
+        }
+
+        window.setActivePrizeTarget = function(value) {
+            const parsed = Math.max(0, Math.min(999, parseInt(value, 10) || 0));
+            const key = normalizePrizeKey(getActivePrizeName());
+            if (parsed > 0) {
+                appState.prizeTargets[key] = parsed;
+            } else {
+                delete appState.prizeTargets[key];
+            }
+            saveSessionPrefsLocal();
+            refreshAllViews();
+            AudioEngine.playClick();
+            saveStateToCloud();
+        };
+
+        window.stepActivePrizeTarget = function(delta) {
+            const current = getPrizeTarget(getActivePrizeName());
+            setActivePrizeTarget(current + delta);
+        };
+
+        window.startNewDrawSession = function() {
+            if (appState.isSpinning) return;
+            const executeNewSession = async () => {
+                appState.sessionId = 'sess_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5);
+                saveSessionPrefsLocal();
+                refreshAllViews();
+                AudioEngine.playClick();
+                await saveStateToCloud();
+                showToast('Started a fresh weekly draw session!', '🔄');
+            };
+
+            if (getSessionWinners().length > 0) {
+                openCustomDialog(
+                    'Start New Session?',
+                    'This resets the on-stage session drawn counters to 0 for a new weekly session. All past winners remain safely saved in the Winners Log.',
+                    executeNewSession
+                );
+            } else {
+                executeNewSession();
             }
         };
 
@@ -1590,6 +1832,21 @@
                 const clean = prize.trim();
                 if (!clean) return '';
                 const isActive = appState.currentPrize === clean;
+                const t = getPrizeTarget(clean);
+                const d = getSessionDrawnForPrize(clean);
+                let countBadge = '';
+                if (t > 0) {
+                    const rem = Math.max(0, t - d);
+                    const badgeCls = isActive
+                        ? 'bg-winter-night/20 text-winter-night border-winter-night/25'
+                        : (rem === 0 ? 'bg-emerald-400/20 text-emerald-200 border-emerald-300/35' : 'bg-amber-400/20 text-amber-200 border-amber-300/35');
+                    countBadge = `<span class="px-2 py-0.5 rounded-full border text-[10px] sm:text-[11px] font-extrabold leading-none ${badgeCls}">${rem === 0 ? '✓' : `${rem} left`}</span>`;
+                } else if (d > 0) {
+                    const badgeCls = isActive
+                        ? 'bg-winter-night/20 text-winter-night border-winter-night/25'
+                        : 'bg-sky-400/20 text-sky-200 border-sky-300/30';
+                    countBadge = `<span class="px-2 py-0.5 rounded-full border text-[10px] sm:text-[11px] font-bold leading-none ${badgeCls}">${d} drawn</span>`;
+                }
                 const btnClasses = isActive
                     ? 'bg-gradient-to-r from-amber-300 via-amber-400 to-orange-400 text-winter-night border-amber-200 shadow-[0_0_20px_rgba(251,191,36,0.45)] font-extrabold'
                     : 'bg-white/10 hover:bg-sky-400/20 border-sky-300/30 text-sky-100 hover:border-amber-300/50 font-bold';
@@ -1597,7 +1854,7 @@
                     <button type="button" onclick="selectQuickPrize(${idx})" aria-pressed="${isActive ? 'true' : 'false'}"
                         title="Select ${escapeHtml(clean)}${idx < 9 ? ` (Key ${idx + 1})` : ''}"
                         class="touch-manipulation px-4 py-2 rounded-full border text-xs sm:text-sm transition-all flex items-center gap-1.5 ${btnClasses}">
-                        ${escapeHtml(clean)}
+                        <span>${escapeHtml(clean)}</span>${countBadge}
                     </button>
                 `;
             }).join('');
@@ -1738,6 +1995,28 @@
             }
 
             prizeBanner.textContent = formatPrizeDisplay(prizeName, 'Winter Camp Prize');
+
+            const sessionChip = document.getElementById('celebrationSessionProgress');
+            if (sessionChip) {
+                const activeName = prizeName || getActivePrizeName();
+                const drawn = getSessionDrawnForPrize(activeName);
+                const target = getPrizeTarget(activeName);
+                let chipText = '';
+                let chipClass = 'bg-sky-400/15 border-sky-300/30 text-sky-200';
+                if (target > 0) {
+                    const rem = Math.max(0, target - drawn);
+                    if (rem === 0) {
+                        chipText = `🎉 All ${target} Drawn!${drawn > target ? ` (+${drawn - target} Bonus)` : ''}`;
+                        chipClass = 'bg-emerald-400/20 border-emerald-300/40 text-emerald-200';
+                    } else {
+                        chipText = `${formatPrizeDisplay(activeName)} · ${drawn} / ${target} Drawn (${rem} Left)`;
+                        chipClass = 'bg-amber-400/15 border-amber-300/35 text-amber-200';
+                    }
+                } else {
+                    chipText = `Drawn this session: ${drawn}`;
+                }
+                sessionChip.innerHTML = `<span class="inline-flex items-center px-3.5 py-1 rounded-full border text-xs sm:text-sm font-bold ${chipClass}">${escapeHtml(chipText)}</span>`;
+            }
 
             if (winners.length === 1) {
                 const w = winners[0];
@@ -1926,7 +2205,8 @@
                     prize: prizeName,
                     round: baseRound + idx + 1,
                     drawnAt: timestamp,
-                    badge
+                    badge,
+                    sessionId: appState.sessionId
                 };
                 newBatchIds.push(recordId);
                 createdRecords.push(record);
