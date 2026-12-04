@@ -776,7 +776,7 @@
                                 🎬 Spin Animation Style
                             </span>
                             <div class="grid grid-cols-2 gap-2 bg-winter-night/90 p-1.5 rounded-xl border border-sky-400/25">
-                                <button type="button" onclick="setSpinMode('normal')" id="mode-normal" class="touch-manipulation py-2.5 rounded-lg text-xs sm:text-sm font-extrabold bg-sky-500 text-white transition-all">⚡ Normal (~2.5s)</button>
+                                <button type="button" onclick="setSpinMode('normal')" id="mode-normal" class="touch-manipulation py-2.5 rounded-lg text-xs sm:text-sm font-extrabold bg-sky-500 text-white transition-all">⚡ Normal (~2.1s)</button>
                                 <button type="button" onclick="setSpinMode('suspense')" id="mode-suspense" class="touch-manipulation py-2.5 rounded-lg text-xs sm:text-sm font-extrabold text-amber-200 hover:bg-white/10 transition-all">🥁 Grand Suspense</button>
                             </div>
                         </div>
@@ -989,60 +989,107 @@
         };
 
         // =========================================================================
-        // 3. WEB AUDIO SYNTHESIZER (CRISP WINTER CHIMES & FANFARE)
+        // 3. WEB AUDIO SYNTHESIZER (SNAPPY ARCADE DRUM & WINTER CHIMES)
         // =========================================================================
         const AudioEngine = {
             ctx: null,
+            noiseBuffer: null,
             getCtx() {
                 if (!this.ctx) {
                     const AudioCtx = window.AudioContext || window.webkitAudioContext;
                     if (AudioCtx) this.ctx = new AudioCtx();
                 }
                 if (this.ctx && this.ctx.state === 'suspended') {
-                    this.ctx.resume();
+                    this.ctx.resume().catch(() => {});
                 }
                 return this.ctx;
             },
-            playTone(freq, duration = 0.12, type = 'sine', volume = 0.11, delay = 0) {
+            getNoiseBuffer(ctx) {
+                if (!this.noiseBuffer || this.noiseBuffer.sampleRate !== ctx.sampleRate) {
+                    const length = Math.floor(ctx.sampleRate * 0.06);
+                    const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    for (let i = 0; i < length; i++) {
+                        data[i] = Math.random() * 2 - 1;
+                    }
+                    this.noiseBuffer = buffer;
+                }
+                return this.noiseBuffer;
+            },
+            playTone(freq, duration = 0.08, type = 'sine', volume = 0.11, delay = 0) {
                 if (!appState.soundEnabled) return;
                 try {
                     const ctx = this.getCtx();
                     if (!ctx) return;
+                    const start = ctx.currentTime + delay;
                     const osc = ctx.createOscillator();
                     const gain = ctx.createGain();
                     osc.type = type;
-                    osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
-                    gain.gain.setValueAtTime(volume, ctx.currentTime + delay);
-                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+                    osc.frequency.setValueAtTime(freq, start);
+                    gain.gain.setValueAtTime(Math.max(0.002, volume), start);
+                    gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
                     osc.connect(gain);
                     gain.connect(ctx.destination);
-                    osc.start(ctx.currentTime + delay);
-                    osc.stop(ctx.currentTime + delay + duration);
+                    osc.start(start);
+                    osc.stop(start + duration);
                 } catch (e) {}
             },
-            playTick(step) {
-                // Crystalline bell-like tick as the slot drum spins
-                const scale = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
-                const freq = scale[step % scale.length];
-                this.playTone(freq, 0.045, 'triangle', 0.065);
+            playNoiseBurst(duration = 0.022, filterFreq = 2400, volume = 0.04, delay = 0) {
+                if (!appState.soundEnabled) return;
+                try {
+                    const ctx = this.getCtx();
+                    if (!ctx) return;
+                    const start = ctx.currentTime + delay;
+                    const src = ctx.createBufferSource();
+                    src.buffer = this.getNoiseBuffer(ctx);
+                    const filter = ctx.createBiquadFilter();
+                    filter.type = 'highpass';
+                    filter.frequency.setValueAtTime(filterFreq, start);
+                    const gain = ctx.createGain();
+                    gain.gain.setValueAtTime(Math.max(0.002, volume), start);
+                    gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+                    src.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(ctx.destination);
+                    src.start(start);
+                    src.stop(start + duration);
+                } catch (e) {}
+            },
+            playTick(step, progress = 0) {
+                // Dual-layer slot-drum mechanical ratchet + rising crystalline winter chime
+                const clamped = Math.max(0, Math.min(1, progress));
+                const mechFreq = 950 + (step % 4) * 120 + clamped * 250;
+                this.playTone(mechFreq, 0.018, step % 2 === 0 ? 'triangle' : 'square', 0.06);
+                this.playNoiseBurst(0.014, 3000 + clamped * 900, 0.024);
+
+                const scale = [587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66];
+                const chimeFreq = scale[step % scale.length] * (1 + clamped * 0.16);
+                this.playTone(chimeFreq, 0.028, 'sine', 0.05);
+            },
+            playLockDing() {
+                this.playTone(1046.5, 0.14, 'triangle', 0.13, 0);
+                this.playTone(1568.0, 0.14, 'sine', 0.10, 0.025);
             },
             playClick() {
-                this.playTone(660, 0.07, 'sine', 0.08);
+                this.playTone(760, 0.04, 'sine', 0.08);
             },
             playDrumroll(durationMs = 1100) {
                 if (!appState.soundEnabled) return;
-                const hits = Math.floor(durationMs / 62);
+                const hits = Math.floor(durationMs / 30);
                 for (let i = 0; i < hits; i++) {
-                    const freq = 130 + (i % 2) * 30 + (i / hits) * 55;
-                    this.playTone(freq, 0.05, 'triangle', 0.08 + (i / hits) * 0.06, i * 0.06);
+                    const ratio = hits > 1 ? i / (hits - 1) : 1;
+                    const freq = 145 + (i % 2) * 24 + ratio * 41;
+                    const delay = i * 0.03;
+                    this.playTone(freq, 0.026, 'triangle', 0.065 + ratio * 0.06, delay);
+                    this.playNoiseBurst(0.022, 2200 + ratio * 1000, 0.025 + ratio * 0.035, delay);
                 }
             },
             playFanfare() {
-                // Bright celebratory winter gala chord arpeggio
+                // Snappy celebratory winter gala chord arpeggio
                 const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98];
                 notes.forEach((n, i) => {
-                    this.playTone(n, 0.42, 'triangle', 0.13, i * 0.065);
-                    this.playTone(n * 2, 0.25, 'sine', 0.04, i * 0.065);
+                    this.playTone(n, 0.34, 'triangle', 0.13, i * 0.042);
+                    this.playTone(n * 2, 0.20, 'sine', 0.045, i * 0.042);
                 });
             }
         };
@@ -1168,6 +1215,13 @@
 
             appState.projectorMode = readLocalPref(PREF_KEYS.projectorMode, 'false') === 'true';
             renderQuickPrizes();
+
+            // Zero-latency Web Audio warm-up on first user interaction
+            const warmUpAudio = () => {
+                try { AudioEngine.getCtx(); } catch (_) {}
+            };
+            window.addEventListener('pointerdown', warmUpAudio, { once: true, passive: true });
+            window.addEventListener('keydown', warmUpAudio, { once: true });
 
             // Global keyboard shortcuts (Space, Esc, P, F, M, 1-9)
             window.addEventListener('keydown', (e) => {
@@ -1784,12 +1838,12 @@
                 ? `🥁 GRAND SUSPENSE SPIN · Mixing ${eligible.length} eligible campers...`
                 : `Mixing ${eligible.length} eligible campers in the Winter Drum...`;
 
-            // Normal spin (~2.5s) vs Grand Suspense spin (~4.4s)
+            // Normal spin (~2.0-2.3s) vs Grand Suspense spin (~3.4-3.8s)
             const isSuspense = appState.spinMode === 'suspense';
-            const totalSteps = isSuspense ? (32 + secureRandomInt(8)) : (22 + secureRandomInt(8));
-            const startDelay = isSuspense ? (38 + secureRandomFloat() * 14) : (40 + secureRandomFloat() * 15);
-            const endDelay = isSuspense ? (460 + secureRandomFloat() * 140) : (280 + secureRandomFloat() * 110);
-            const curvePower = isSuspense ? (2.9 + secureRandomFloat() * 0.7) : (2.5 + secureRandomFloat() * 0.8);
+            const totalSteps = isSuspense ? (44 + secureRandomInt(6)) : (32 + secureRandomInt(5));
+            const startDelay = 17 + secureRandomFloat() * 4;
+            const endDelay = isSuspense ? (245 + secureRandomFloat() * 45) : (165 + secureRandomFloat() * 35);
+            const curvePower = isSuspense ? (3.7 + secureRandomFloat() * 0.4) : (3.4 + secureRandomFloat() * 0.4);
             let step = 0;
 
             const primaryWinner = selectedWinners[0];
@@ -1823,7 +1877,11 @@
                 document.getElementById('drumSlotCenter').textContent = centerName;
                 document.getElementById('drumSlotBottom').textContent = bottomName;
 
-                AudioEngine.playTick(step);
+                if (isFinalStep) {
+                    AudioEngine.playLockDing();
+                } else {
+                    AudioEngine.playTick(step, step / totalSteps);
+                }
 
                 if (step < totalSteps) {
                     step++;
@@ -1833,7 +1891,7 @@
                 } else {
                     setTimeout(() => {
                         finalizeWinterDraw(selectedWinners, prizeName);
-                    }, 180);
+                    }, 80);
                 }
             }
 
